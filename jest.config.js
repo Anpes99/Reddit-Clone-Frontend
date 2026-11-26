@@ -2,7 +2,7 @@ module.exports = {
   testEnvironment: "jsdom",
   roots: ["<rootDir>/src"],
   transform: {
-    "^.+\\.jsx?$": "babel-jest",
+    "^.+\\.[jt]sx?$": "babel-jest",
   },
   moduleNameMapper: {
     "\\.css$": "<rootDir>/src/test/styleMock.js",

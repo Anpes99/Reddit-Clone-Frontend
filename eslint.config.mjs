@@ -2,6 +2,16 @@ import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import eslintReact from "@eslint-react/eslint-plugin";
+import tseslint from "typescript-eslint";
+
+const SRC = ["src/**/*.{js,jsx,ts,tsx}"];
+const TS = ["**/*.{ts,tsx}"];
+
+const unusedVarsOptions = {
+  argsIgnorePattern: "^_",
+  caughtErrors: "none",
+  ignoreRestSiblings: true,
+};
 
 export default [
   {
@@ -13,14 +23,7 @@ export default [
       reportUnusedDisableDirectives: "error",
     },
     rules: {
-      "no-unused-vars": [
-        "error",
-        {
-          argsIgnorePattern: "^_",
-          caughtErrors: "none",
-          ignoreRestSiblings: true,
-        },
-      ],
+      "no-unused-vars": ["error", unusedVarsOptions],
       "prefer-const": "error",
       "no-var": "error",
       eqeqeq: ["error", "smart"],
@@ -32,14 +35,14 @@ export default [
   // App source: browser + JSX
   {
     ...eslintReact.configs.recommended,
-    files: ["src/**/*.js"],
+    files: SRC,
   },
   {
     ...reactHooks.configs.flat["recommended-latest"],
-    files: ["src/**/*.js"],
+    files: SRC,
   },
   {
-    files: ["src/**/*.js"],
+    files: SRC,
     rules: {
       // Already covered by the official react-hooks plugin above
       "@eslint-react/error-boundaries": "off",
@@ -61,13 +64,23 @@ export default [
     },
   },
 
+  // TypeScript files
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: TS })),
+  {
+    files: TS,
+    rules: {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": ["error", unusedVarsOptions],
+    },
+  },
+
   // Tests and mocks
   {
     files: [
-      "src/**/*.test.js",
-      "src/**/__mocks__/**/*.js",
-      "src/setupTests.js",
-      "src/test/**/*.js",
+      "src/**/*.test.{js,jsx,ts,tsx}",
+      "src/**/__mocks__/**/*.{js,jsx,ts,tsx}",
+      "src/setupTests.{js,ts}",
+      "src/test/**/*.{js,jsx,ts,tsx}",
     ],
     languageOptions: {
       globals: { ...globals.browser, ...globals.jest, ...globals.node },
@@ -77,14 +90,14 @@ export default [
   // Root tooling config (Node)
   {
     files: ["*.js", "*.mjs"],
-    ignores: ["vite.config.js"],
+    ignores: ["eslint.config.mjs"],
     languageOptions: {
       sourceType: "commonjs",
       globals: { ...globals.node, ...globals.jest },
     },
   },
   {
-    files: ["vite.config.js", "eslint.config.mjs"],
+    files: ["vite.config.ts", "eslint.config.mjs"],
     languageOptions: {
       sourceType: "module",
       globals: globals.node,
