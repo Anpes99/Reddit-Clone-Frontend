@@ -1,8 +1,42 @@
 import { useCallback, useEffect, useState } from "react";
 import Axios from "../shared/lib/axios";
+import type {
+  SearchItem,
+  SearchItemsType,
+  SearchOrderType,
+  SearchPostsResponse,
+  SearchSubredditsResponse,
+} from "../types/search";
+
+type UseGetSearchPageItemsParams = {
+  queryParamSort: string;
+  itemsType: SearchItemsType;
+  searchQuery: string | null;
+};
+
+type SearchResultsState = {
+  key: string | null;
+  items: SearchItem[];
+  totalCount: number;
+  searchWordEmbedding: string;
+};
+
+type FetchSearchPageParams = {
+  itemsType: SearchItemsType;
+  searchQuery: string | null;
+  orderType: SearchOrderType;
+  offset: number;
+  prevSearchWordEmbedding?: string;
+};
+
+type SearchPage = {
+  items: SearchItem[];
+  totalCount: number;
+  searchWordEmbedding?: string;
+};
 
 const PAGE_SIZE = 20;
-const emptyResults = {
+const emptyResults: SearchResultsState = {
   key: null,
   items: [],
   totalCount: 0,
@@ -15,20 +49,23 @@ const fetchSearchPage = async ({
   orderType,
   offset,
   prevSearchWordEmbedding,
-}) => {
+}: FetchSearchPageParams): Promise<SearchPage> => {
   if (itemsType === "communities") {
-    const result = await Axios.post(`/api/search/subreddits`, {
-      searchQuery,
-      offset,
-      limit: PAGE_SIZE,
-    });
+    const result = await Axios.post<SearchSubredditsResponse>(
+      `/api/search/subreddits`,
+      {
+        searchQuery,
+        offset,
+        limit: PAGE_SIZE,
+      },
+    );
     return {
       items: result.data.subreddits,
       totalCount: result.data.totalCount,
     };
   }
 
-  const result = await Axios.post(`/api/search/posts`, {
+  const result = await Axios.post<SearchPostsResponse>(`/api/search/posts`, {
     searchQuery,
     offset,
     limit: PAGE_SIZE,
@@ -42,8 +79,12 @@ const fetchSearchPage = async ({
   };
 };
 
-const useGetSearchPageItems = ({ queryParamSort, itemsType, searchQuery }) => {
-  const orderType = queryParamSort === "TOP" ? "TOP" : "NEW";
+const useGetSearchPageItems = ({
+  queryParamSort,
+  itemsType,
+  searchQuery,
+}: UseGetSearchPageItemsParams) => {
+  const orderType: SearchOrderType = queryParamSort === "TOP" ? "TOP" : "NEW";
 
   const queryKey = `${itemsType}|${orderType}|${searchQuery}`;
   const [results, setResults] = useState(emptyResults);
@@ -118,7 +159,7 @@ const useGetSearchPageItems = ({ queryParamSort, itemsType, searchQuery }) => {
     queryKey,
   ]);
 
-  return [fetchMoreItems, loading, items];
+  return [fetchMoreItems, loading, items] as const;
 };
 
 export default useGetSearchPageItems;
