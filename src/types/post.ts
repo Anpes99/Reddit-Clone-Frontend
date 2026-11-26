@@ -1,5 +1,4 @@
-// Dates arrive as ISO 8601 strings in JSON
-type IsoDateString = string;
+import type { IsoDateString } from "./common";
 
 export type Post = {
   id: number;

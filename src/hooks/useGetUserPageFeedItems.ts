@@ -1,9 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
 import Axios from "../shared/lib/axios";
+import type {
+  UserFeedItem,
+  UserFeedResponse,
+  UserPageContentType,
+  UserPageSortBy,
+} from "../types/userFeed";
 
-const emptyFeed = { key: null, items: [], totalCount: 0 };
+type UseGetUserPageFeedItemsParams = {
+  username: string;
+  contentType: UserPageContentType;
+  sortByType: UserPageSortBy;
+};
 
-const useGetUserPageFeedItems = ({ username, contentType, sortByType }) => {
+type FeedState = {
+  key: string | null;
+  items: UserFeedItem[];
+  totalCount: number;
+};
+
+const emptyFeed: FeedState = { key: null, items: [], totalCount: 0 };
+
+const useGetUserPageFeedItems = ({
+  username,
+  contentType,
+  sortByType,
+}: UseGetUserPageFeedItemsParams) => {
   const queryKey = `${username}|${contentType}|${sortByType}`;
   const [feed, setFeed] = useState(emptyFeed);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -18,7 +40,7 @@ const useGetUserPageFeedItems = ({ username, contentType, sortByType }) => {
     // can't overwrite the feed the user has since switched to.
     let ignore = false;
 
-    Axios.get(`api/users/${username}/feed`, {
+    Axios.get<UserFeedResponse>(`api/users/${username}/feed`, {
       params: { offset: 0, contentType, sortByType, getTotalCount: true },
     })
       .then((result) => {
@@ -45,9 +67,12 @@ const useGetUserPageFeedItems = ({ username, contentType, sortByType }) => {
     }
     setLoadingMore(true);
     try {
-      const result = await Axios.get(`api/users/${username}/feed`, {
-        params: { offset: feed.items.length, contentType, sortByType },
-      });
+      const result = await Axios.get<UserFeedResponse>(
+        `api/users/${username}/feed`,
+        {
+          params: { offset: feed.items.length, contentType, sortByType },
+        },
+      );
       setFeed((current) =>
         current.key === queryKey
           ? { ...current, items: [...current.items, ...result.data.feedItems] }
@@ -67,7 +92,7 @@ const useGetUserPageFeedItems = ({ username, contentType, sortByType }) => {
     queryKey,
   ]);
 
-  return [fetchMoreItems, loading, items];
+  return [fetchMoreItems, loading, items] as const;
 };
 
 export default useGetUserPageFeedItems;
