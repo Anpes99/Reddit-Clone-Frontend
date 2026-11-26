@@ -5,10 +5,11 @@ const backend = "http://localhost:3001";
 
 export default defineConfig({
   plugins: [react()],
-  // JSX lives in .js files (CRA convention)
+  // JSX lives in .js files (CRA convention). The tsx loader parses both those
+  // and the converted .ts/.tsx files; drop this once src/ has no .js left.
   esbuild: {
-    loader: "jsx",
-    include: /src\/.*\.jsx?$/,
+    loader: "tsx",
+    include: /src\/.*\.[jt]sx?$/,
     exclude: [],
   },
   optimizeDeps: {

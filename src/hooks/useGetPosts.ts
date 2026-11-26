@@ -1,28 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import socket from "../shared/lib/socket";
+import type { FeedPost } from "../types/post";
 
-const useGetPosts = ({ queryParamSort, subredditId, username }) => {
-  const [posts, setPosts] = useState([]);
+export type PostSort = "new" | "top";
+
+// Ordering of the "new" feed (fetch_more_posts)
+const NEW_POSTS_SORT_BY = "createdAt";
+const NEW_POSTS_ORDER = "DESC";
+
+type UseGetPostsParams = {
+  queryParamSort: PostSort;
+  subredditId?: number;
+};
+
+const useGetPosts = ({ queryParamSort, subredditId }: UseGetPostsParams) => {
+  const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [totalPostCount, setTotalPostCount] = useState(true);
-  // Increased whenever the feed is reset (new sort/subreddit/user), so
+  const [totalPostCount, setTotalPostCount] = useState(0);
+  // Increased whenever the feed is reset (new sort/subreddit), so
   // "load more" responses for the previous feed can be dropped.
   const feedGenerationRef = useRef(0);
-  let sortBy = "createdAt";
-  let order = "DESC";
-  let orderType;
-
-  if (queryParamSort === "new") {
-    order = "DESC";
-    sortBy = "createdAt";
-  }
-  if (queryParamSort === "old") {
-    order = "ASC";
-    sortBy = "createdAt";
-  }
-  if (queryParamSort === "top") {
-    orderType = "top";
-  }
 
   //////////////////   GET INITIAL POSTS  /////////////////////////////////////////////////////////////////////////////////////
   useEffect(() => {
@@ -35,20 +32,14 @@ const useGetPosts = ({ queryParamSort, subredditId, username }) => {
       setLoading(true);
       setPosts([]);
 
-      if (
-        orderType === null ||
-        orderType === "new" ||
-        orderType === undefined
-      ) {
+      if (queryParamSort === "new") {
         socket.emit(
           "fetch_more_posts",
           {
-            order,
-            sortBy,
+            order: NEW_POSTS_ORDER,
+            sortBy: NEW_POSTS_SORT_BY,
             offset: 0,
-            limit: 5,
             subredditId,
-            username,
           },
           (data) => {
             if (ignore) return;
@@ -59,13 +50,12 @@ const useGetPosts = ({ queryParamSort, subredditId, username }) => {
         );
       }
 
-      if (orderType === "top") {
+      if (queryParamSort === "top") {
         socket.emit(
           "fetch_top_posts",
           {
             offset: 0,
             subredditId,
-            username,
           },
           (data) => {
             if (ignore) return;
@@ -77,32 +67,27 @@ const useGetPosts = ({ queryParamSort, subredditId, username }) => {
       }
     };
     runUseEffectFunction();
+
     return () => {
       ignore = true;
     };
-  }, [subredditId, queryParamSort, username, order, sortBy, orderType]);
+  }, [subredditId, queryParamSort]);
 
   //////////////////////////////////// GET MORE  POSTS ///////////////////////////////////////////////////
-  const fetchMorePosts = async (orderType) => {
+  const fetchMorePosts = (orderType: PostSort) => {
     if (totalPostCount > posts.length) {
       const generation = feedGenerationRef.current;
       const isStale = () => feedGenerationRef.current !== generation;
 
-      if (
-        orderType === null ||
-        orderType === "new" ||
-        orderType === undefined
-      ) {
+      if (orderType === "new") {
         setLoading(true);
         socket.emit(
           "fetch_more_posts",
           {
-            order,
-            sortBy,
+            order: NEW_POSTS_ORDER,
+            sortBy: NEW_POSTS_SORT_BY,
             offset: posts.length,
-            limit: 5,
             subredditId,
-            username,
           },
           (data) => {
             if (isStale()) return;
@@ -121,7 +106,6 @@ const useGetPosts = ({ queryParamSort, subredditId, username }) => {
           {
             offset: posts.length,
             subredditId,
-            username,
           },
           (data) => {
             if (isStale()) return;
@@ -134,7 +118,7 @@ const useGetPosts = ({ queryParamSort, subredditId, username }) => {
     }
   };
 
-  return [fetchMorePosts, loading, posts];
+  return [fetchMorePosts, loading, posts] as const;
 };
 
 export default useGetPosts;
