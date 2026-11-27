@@ -2,6 +2,12 @@ import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
 import type { GlobalNotification } from "../../types/notification";
 import type { CurrentUser } from "../../types/user";
 
+export type EmailVerificationModalState = {
+  email: string;
+  username?: string;
+  isVisible: boolean;
+};
+
 const initialState = {
   user: null as CurrentUser | null,
   headerDropDownVisible: false,
@@ -14,7 +20,7 @@ const initialState = {
   emailVerificationModal: {
     email: "",
     isVisible: false,
-  },
+  } as EmailVerificationModalState,
   forgottenPasswordModalVisible: false,
 };
 
@@ -34,7 +40,10 @@ export const appSlice = createSlice({
     setSignUpVisible: (state, action: PayloadAction<boolean>) => {
       state.signUpVisible = action.payload;
     },
-    setEmailVerificationModal: (state, action) => {
+    setEmailVerificationModal: (
+      state,
+      action: PayloadAction<EmailVerificationModalState>,
+    ) => {
       state.emailVerificationModal = action.payload;
     },
     setCurrentSubreddit: (state, action) => {
