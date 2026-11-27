@@ -1,4 +1,5 @@
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
+import type { GlobalNotification } from "../../types/notification";
 import type { CurrentUser } from "../../types/user";
 
 const initialState = {
@@ -9,7 +10,7 @@ const initialState = {
   currentSubreddit: null,
   navigationDrawerVisible: false,
   navigationDrawerOpenedFromHeader: false,
-  globalNotifications: [],
+  globalNotifications: [] as GlobalNotification[],
   emailVerificationModal: { email: "anpesipp99@gmail.com", isVisible: false },
   forgottenPasswordModalVisible: false,
 };

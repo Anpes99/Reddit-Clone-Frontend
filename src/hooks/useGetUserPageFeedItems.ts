@@ -48,7 +48,7 @@ const useGetUserPageFeedItems = ({
         setFeed({
           key: queryKey,
           items: result.data.feedItems,
-          totalCount: result.data.totalCount,
+          totalCount: result.data.totalCount ?? 0,
         });
       })
       .catch(() => {

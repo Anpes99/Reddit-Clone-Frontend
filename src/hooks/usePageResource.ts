@@ -15,18 +15,15 @@ type UsePageResourceOptions<T> = {
 };
 
 type ResultState = {
-  url: string | null;
-  status: Exclude<PageResourceStatus, "loading"> | null;
-};
+  url: string;
+  status: Exclude<PageResourceStatus, "loading">;
+} | null;
 
 const usePageResource = <T = unknown>(
   url: string,
   { onSuccess }: UsePageResourceOptions<T>,
 ) => {
-  const [result, setResult] = useState<ResultState>({
-    url: null,
-    status: null,
-  });
+  const [result, setResult] = useState<ResultState>(null);
   const [retryCount, setRetryCount] = useState(0);
 
   // Keep the latest callback without making it an effect dependency.
@@ -65,7 +62,7 @@ const usePageResource = <T = unknown>(
   const retry = useCallback(() => setRetryCount((c) => c + 1), []);
 
   const status: PageResourceStatus =
-    result.url === url ? result.status : "loading";
+    result?.url === url ? result.status : "loading";
 
   return { status, retry };
 };
