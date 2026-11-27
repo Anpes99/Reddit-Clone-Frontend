@@ -1,4 +1,3 @@
-import "react-dropzone-uploader/dist/styles.css";
 import SubredditInfo from "../SubredditPage/components/SubredditInfo";
 import NewPostForm from "./components/NewPostForm";
 

@@ -2,42 +2,34 @@ import { useState } from "react";
 import { useAppSelector } from "../../../app/hooks";
 import { useNavigate, useParams } from "react-router";
 import { TextareaAutosize } from "@mui/material";
-import Dropzone, { Preview } from "react-dropzone-uploader";
+import { useDropzone } from "react-dropzone";
 import Axios from "../../../shared/lib/axios";
 import { uploadImageToS3 } from "../../../shared/utils/utils";
-
-const ImagePreview = (props) => <Preview {...props} isUpload />;
 
 const NewPostForm = () => {
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [currentWindow, setCurrentWindow] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [img, setImg] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
   const subredditName = useParams().subredditName;
   const user = useAppSelector((state) => state.app.user);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(false);
   const navigate = useNavigate();
 
-  const handleChangeStatus = ({ file }, status) => {
-    if (status === "done") {
-      setImg(file);
-      setLoading(false);
-    } else if (
-      [
-        "uploading",
-        "preparing",
-        "getting_upload_params",
-        "headers_received",
-      ].includes(status)
-    ) {
-      setLoading(true);
-    } else if (status === "removed") {
-      setImg(null);
-    }
+  const selectImage = (file) => {
+    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    setImageFile(file);
+    setImagePreviewUrl(file ? URL.createObjectURL(file) : null);
   };
 
+  const { getRootProps, getInputProps, isDragReject } = useDropzone({
+    accept: { "image/*": [] },
+    multiple: false,
+    onDropAccepted: ([file]) => selectImage(file),
+  });
   const handleSubmit = async () => {
     setLoading(true);
 
@@ -48,8 +40,8 @@ const NewPostForm = () => {
     };
 
     try {
-      if (img) {
-        newPost.imageUrl = await uploadImageToS3(img);
+      if (imageFile) {
+        newPost.imageUrl = await uploadImageToS3(imageFile);
       }
 
       const response = await Axios.post("/api/posts", newPost);
@@ -57,7 +49,7 @@ const NewPostForm = () => {
         setMessage("New Post Created");
         setText("");
         setTitle("");
-        setImg(null);
+        selectImage(null);
         setTimeout(() => {
           setMessage(null);
           setError(null);
@@ -132,22 +124,38 @@ const NewPostForm = () => {
           <div
             className={`p-1 ${currentWindow === 2 ? "" : "hidden"} md:min-w-[435px]`}
           >
-            <Dropzone
-              accept="image/*"
-              maxFiles={1}
-              onChangeStatus={handleChangeStatus}
-              PreviewComponent={ImagePreview}
-              inputContent={(files, extra) =>
-                extra.reject
+            {imageFile ? (
+              <div className="relative border p-2">
+                <div
+                  role="img"
+                  aria-label="Selected image preview"
+                  className="h-80 bg-contain bg-center bg-no-repeat"
+                  style={{ backgroundImage: `url(${imagePreviewUrl})` }}
+                />
+                <button
+                  type="button"
+                  onClick={() => selectImage(null)}
+                  className="absolute top-3 right-3 px-3 py-1 rounded-2xl bg-white border font-semibold text-gray-600"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div
+                {...getRootProps({
+                  className: `min-h-[15rem] flex items-center justify-center border-2 border-dashed cursor-pointer font-medium ${
+                    isDragReject
+                      ? "border-red-600 bg-[#DAA] text-red-600"
+                      : "border-gray-300 text-gray-500"
+                  }`,
+                })}
+              >
+                <input {...getInputProps()} aria-label="Upload image" />
+                {isDragReject
                   ? "Image files only"
-                  : "Drag and drop images or click to upload"
-              }
-              styles={{
-                dropzoneReject: { borderColor: "red", backgroundColor: "#DAA" },
-                inputLabel: (files, extra) =>
-                  extra.reject ? { color: "red" } : {},
-              }}
-            />
+                  : "Drag and drop images or click to upload"}
+              </div>
+            )}
           </div>
         }
         <p
