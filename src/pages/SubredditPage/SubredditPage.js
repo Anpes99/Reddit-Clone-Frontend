@@ -10,7 +10,10 @@ import { useDispatch, useSelector } from "react-redux";
 import JoinSubredditButton from "../../components/Buttons/JoinSubredditButton";
 import DefaultSubredditIcon from "../../assets/icons/DefaultSubredditIcon";
 import EditSubredditIconModal from "./components/EditSubredditIconModal";
-import { hasSubredditPermission } from "../../config/moderator-permissions";
+import {
+  getModeratorRole,
+  hasSubredditPermission,
+} from "../../config/moderator-permissions";
 import { SubredditPermissions } from "../../enums/subreddit.enum";
 import { ImageOutlined } from "@mui/icons-material";
 import EditSubredditPageBackgroundModal from "./components/EditSubredditPageBackgroundModal";
@@ -37,23 +40,18 @@ const SubredditPage = ({ orderType = "new" }) => {
     setIsVisibleEditSubredditPageBackgroundModal,
   ] = useState(false);
   const user = useSelector((state) => state.app.user);
+  const canManageSettings = hasSubredditPermission(
+    getModeratorRole(user, currentSubreddit?.name),
+    SubredditPermissions.SETTINGS_MANAGE,
+  );
 
   const [subredditId, setSubredditId] = useState(null);
   const { status: loadStatus, retry } = usePageResource(
     "/api/subreddits/" + subredditName,
     {
-      refetchKey: user?.id,
       onSuccess: (data) => {
         setSubredditId(data.id);
-        dispatch(
-          setCurrentSubreddit({
-            ...data,
-            currentUserCanManageSettings: hasSubredditPermission(
-              data.currentUserRole,
-              SubredditPermissions.SETTINGS_MANAGE,
-            ),
-          }),
-        );
+        dispatch(setCurrentSubreddit(data));
       },
     },
   );
@@ -108,7 +106,7 @@ const SubredditPage = ({ orderType = "new" }) => {
               backgroundPosition: "center",
             }}
           >
-            {currentSubreddit?.currentUserCanManageSettings && (
+            {canManageSettings && (
               <button
                 className="absolute bottom-0 right-0"
                 onClick={() => openEditSubredditPageBackgroundModal()}
@@ -129,11 +127,11 @@ const SubredditPage = ({ orderType = "new" }) => {
                     <DefaultSubredditIcon />
                   </div>
                 )}
-                {currentSubreddit?.currentUserCanManageSettings && (
+                {canManageSettings && (
                   <EditIconButton
                     className="absolute bottom-0 right-0 cursor-pointer "
                     onClick={() => {
-                      if (currentSubreddit?.currentUserCanManageSettings) {
+                      if (canManageSettings) {
                         setIsVisibleEditSubredditIconModal(true);
                       }
                     }}

@@ -14,6 +14,11 @@ import { EditSharp } from "@mui/icons-material";
 import moment from "moment";
 import useSubredditPresence from "../../../hooks/useSubredditPresence";
 import socket from "../../../shared/lib/socket";
+import {
+  getModeratorRole,
+  hasSubredditPermission,
+} from "../../../config/moderator-permissions";
+import { SubredditPermissions } from "../../../enums/subreddit.enum";
 
 const SubredditIntroductionAndEditSection = ({
   description,
@@ -127,6 +132,10 @@ const SubredditInfo = ({ style = {}, isOnPostPage }) => {
   const subredditName = useParams().subredditName;
 
   const user = useSelector((state) => state.app.user);
+  const canManageSettings = hasSubredditPermission(
+    getModeratorRole(user, currentSubreddit?.name),
+    SubredditPermissions.SETTINGS_MANAGE,
+  );
 
   const onlineCount = useSubredditPresence(socket, subredditName, user?.id);
 
@@ -195,7 +204,7 @@ const SubredditInfo = ({ style = {}, isOnPostPage }) => {
         <SubredditIntroductionAndEditSection
           key={currentSubreddit.id}
           description={currentSubreddit.description}
-          canManageSettings={currentSubreddit.currentUserCanManageSettings}
+          canManageSettings={canManageSettings}
           onSave={handleUpdateIntroduction}
         />
         <div className="flex space-x-20 border-b pb-5">

@@ -1,3 +1,4 @@
+import axios from "axios";
 import {
   useCallback,
   useEffect,
@@ -7,8 +8,25 @@ import {
 } from "react";
 import Axios from "../shared/lib/axios";
 
-const usePageResource = (url, { onSuccess, refetchKey } = {}) => {
-  const [result, setResult] = useState({ url: null, status: null });
+export type PageResourceStatus = "loading" | "ok" | "notFound" | "error";
+
+type UsePageResourceOptions<T> = {
+  onSuccess: (data: T) => void;
+};
+
+type ResultState = {
+  url: string | null;
+  status: Exclude<PageResourceStatus, "loading"> | null;
+};
+
+const usePageResource = <T = unknown>(
+  url: string,
+  { onSuccess }: UsePageResourceOptions<T>,
+) => {
+  const [result, setResult] = useState<ResultState>({
+    url: null,
+    status: null,
+  });
   const [retryCount, setRetryCount] = useState(0);
 
   // Keep the latest callback without making it an effect dependency.
@@ -23,17 +41,18 @@ const usePageResource = (url, { onSuccess, refetchKey } = {}) => {
     const load = async () => {
       let res;
       try {
-        res = await Axios.get(url);
+        res = await Axios.get<T>(url);
       } catch (e) {
         if (cancelled) return;
+        const notFound = axios.isAxiosError(e) && e.response?.status === 404;
         setResult({
           url,
-          status: e.response?.status === 404 ? "notFound" : "error",
+          status: notFound ? "notFound" : "error",
         });
         return;
       }
       if (cancelled) return;
-      onSuccessRef.current?.(res.data);
+      onSuccessRef.current(res.data);
       setResult({ url, status: "ok" });
     };
 
@@ -41,11 +60,12 @@ const usePageResource = (url, { onSuccess, refetchKey } = {}) => {
     return () => {
       cancelled = true;
     };
-  }, [url, refetchKey, retryCount]);
+  }, [url, retryCount]);
 
   const retry = useCallback(() => setRetryCount((c) => c + 1), []);
 
-  const status = result.url === url ? result.status : "loading";
+  const status: PageResourceStatus =
+    result.url === url ? result.status : "loading";
 
   return { status, retry };
 };
