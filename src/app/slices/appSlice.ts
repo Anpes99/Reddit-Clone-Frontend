@@ -11,7 +11,10 @@ const initialState = {
   navigationDrawerVisible: false,
   navigationDrawerOpenedFromHeader: false,
   globalNotifications: [] as GlobalNotification[],
-  emailVerificationModal: { email: "anpesipp99@gmail.com", isVisible: false },
+  emailVerificationModal: {
+    email: "",
+    isVisible: false,
+  },
   forgottenPasswordModalVisible: false,
 };
 
@@ -22,13 +25,13 @@ export const appSlice = createSlice({
     setUser: (state, action: PayloadAction<CurrentUser | null>) => {
       state.user = action.payload;
     },
-    setHeaderDropDownVisible: (state, action) => {
+    setHeaderDropDownVisible: (state, action: PayloadAction<boolean>) => {
       state.headerDropDownVisible = action.payload;
     },
-    setLoginVisible: (state, action) => {
+    setLoginVisible: (state, action: PayloadAction<boolean>) => {
       state.loginVisible = action.payload;
     },
-    setSignUpVisible: (state, action) => {
+    setSignUpVisible: (state, action: PayloadAction<boolean>) => {
       state.signUpVisible = action.payload;
     },
     setEmailVerificationModal: (state, action) => {
@@ -37,13 +40,19 @@ export const appSlice = createSlice({
     setCurrentSubreddit: (state, action) => {
       state.currentSubreddit = action.payload;
     },
-    setNavigationDrawerVisible: (state, action) => {
+    setNavigationDrawerVisible: (state, action: PayloadAction<boolean>) => {
       state.navigationDrawerVisible = action.payload;
     },
-    setNavigationDrawerOpenedFromHeader: (state, action) => {
+    setNavigationDrawerOpenedFromHeader: (
+      state,
+      action: PayloadAction<boolean>,
+    ) => {
       state.navigationDrawerOpenedFromHeader = action.payload;
     },
-    addGlobalNotification: (state, action) => {
+    addGlobalNotification: (
+      state,
+      action: PayloadAction<Omit<GlobalNotification, "id">>,
+    ) => {
       if (
         state.globalNotifications.find(
           (notification) =>
@@ -59,12 +68,18 @@ export const appSlice = createSlice({
       }
       state.globalNotifications.push({ ...action.payload, id: nanoid() });
     },
-    removeGlobalNotification: (state, action) => {
+    removeGlobalNotification: (
+      state,
+      action: PayloadAction<{ id: string }>,
+    ) => {
       state.globalNotifications = state.globalNotifications.filter(
         (notification) => notification.id !== action.payload.id,
       );
     },
-    setForgottenPasswordModalVisible: (state, action) => {
+    setForgottenPasswordModalVisible: (
+      state,
+      action: PayloadAction<boolean>,
+    ) => {
       state.forgottenPasswordModalVisible = action.payload;
     },
   },
