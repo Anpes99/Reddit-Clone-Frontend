@@ -1,9 +1,9 @@
-import { useSelector } from "react-redux";
+import { useAppSelector } from "../../../../app/hooks";
 
 import SingleCommentAndCommentCommentsThread from "./SingleCommentAndChilrenCommentsThread";
 
 const PostCommentsSection = ({ post }) => {
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
 
   return (
     <div className="max-w-full md:max-w-[700px] text-center">

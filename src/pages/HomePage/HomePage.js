@@ -1,11 +1,11 @@
 import PostFeed from "../../components/Feeds/PostFeed/PostFeed";
 import TrendingFeed from "./components/TrendingFeed/TrendingFeed";
 
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../app/hooks";
 import { setHeaderDropDownVisible } from "../../app/slices/appSlice";
 
 const HomePage = ({ orderType = "new" }) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return (
     <>

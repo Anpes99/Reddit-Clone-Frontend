@@ -6,13 +6,13 @@ import {
   setEmailVerificationModal,
   setLoginVisible,
 } from "../../app/slices/appSlice";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../app/hooks";
 import { WarningAmber } from "@mui/icons-material";
 
 const VerifyEmailPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const [error, setError] = useState(false);
   const token = searchParams.get("token");
   useEffect(() => {

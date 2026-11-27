@@ -1,10 +1,10 @@
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../app/hooks";
 import { useNavigate } from "react-router";
 import Axios from "../shared/lib/axios";
 import { addGlobalNotification, setUser } from "../app/slices/appSlice";
 
 const useLogout = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const logout = async () => {

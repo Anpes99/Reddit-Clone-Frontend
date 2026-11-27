@@ -2,7 +2,7 @@ import { Formik, useFormikContext } from "formik";
 
 import Axios from "../../../shared/lib/axios";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { addGlobalNotification, setUser } from "../../../app/slices/appSlice";
 import UserAvatarImg from "../../../components/Users/UserAvatarImg";
 import { Close } from "@mui/icons-material";
@@ -10,7 +10,7 @@ import { Close } from "@mui/icons-material";
 const initialValues = { userAvatarImageUrl: "" };
 
 const AvatarOptions = ({ iconsToShow = 16 }) => {
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
   const { setFieldValue, values } = useFormikContext();
   const [seeds, setSeeds] = useState(() =>
     Array(iconsToShow)
@@ -76,8 +76,8 @@ const AvatarOptions = ({ iconsToShow = 16 }) => {
 };
 
 const EditUserAvatarImageModal = ({ isVisible, closeForm, onSaved }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const onSubmit = async (values) => {
     try {
       await Axios.patch(`api/loggedInUser`, values);

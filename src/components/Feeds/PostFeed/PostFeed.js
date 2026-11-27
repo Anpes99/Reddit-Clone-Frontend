@@ -4,7 +4,7 @@ import { SunIcon } from "@heroicons/react/outline";
 import { TrendingUpIcon } from "@heroicons/react/outline";
 import { useRef } from "react";
 import useGetPosts from "../../../hooks/useGetPosts";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import SubredditInfo from "../../../pages/SubredditPage/components/SubredditInfo";
 import SubredditModerators from "../../../pages/SubredditPage/components/SubredditModerators";
 import FeedItemSkeleton from "../FeedItemSkeleton";
@@ -13,9 +13,11 @@ import { useNavigate } from "react-router";
 import CreatePostBar from "./CreatePostBar";
 
 const NoPostsYet = () => {
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
-  const user = useSelector((state) => state.app.user);
-  const dispatch = useDispatch();
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
+  const user = useAppSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   return currentSubreddit?.name ? (
@@ -41,7 +43,9 @@ const NoPostsYet = () => {
 };
 
 const PostFeed = ({ subredditId, orderType }) => {
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const navigate = useNavigate();
 
   const [fetchMorePosts, loading, posts] = useGetPosts({

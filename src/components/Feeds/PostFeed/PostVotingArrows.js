@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { handleDislikePost, handleLikePost } from "../../../shared/utils/utils";
 import { setLoginVisible } from "../../../app/slices/appSlice";
 import { ArrowSmUpIcon } from "@heroicons/react/outline";
@@ -39,8 +39,8 @@ const PostLikes = ({ post, className }) => {
 };
 
 const PostVotingArrows = ({ post, numberColor }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const [loading, setLoading] = useState(false);
   const userRating =
     user?.ratedPosts?.find((p) => p.id === post?.id)?.rating ?? null;

@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { setLoginVisible } from "../../app/slices/appSlice";
 import {
   handleJoinSubreddit,
@@ -6,8 +6,8 @@ import {
 } from "../../shared/utils/subredditActions";
 
 const JoinSubredditButton = ({ size, subreddit }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   if (!subreddit?.id || !subreddit?.name) {
     return <></>;
   }

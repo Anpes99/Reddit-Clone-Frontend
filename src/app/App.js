@@ -6,7 +6,7 @@ import {
   useNavigate,
 } from "react-router";
 import { registerNavigate } from "../shared/lib/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "./hooks";
 import HomePage from "../pages/HomePage/HomePage";
 import PostPage from "../pages/Postpage/PostPage";
 import { useEffect, useRef, useState } from "react";
@@ -39,7 +39,7 @@ const ScrollToTop = () => {
 
 const ClearSubredditOutsideSubredditPages = () => {
   const { pathname } = useLocation();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const isSubredditRoute = pathname.startsWith("/r/");
 
   useEffect(() => {
@@ -58,8 +58,8 @@ const RegisterRouterNavigate = () => {
 };
 
 const App = () => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
 
   const [authInitialized, setAuthInitialized] = useState(false);
 

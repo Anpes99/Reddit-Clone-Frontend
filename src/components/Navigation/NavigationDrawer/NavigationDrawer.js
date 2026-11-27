@@ -7,7 +7,7 @@ import { PlusIcon } from "@heroicons/react/solid";
 import CreateCommunityForm from "../../Forms/CreateCommunityForm";
 import DefaultSubredditIcon from "../../../assets/icons/DefaultSubredditIcon";
 import Axios from "../../../shared/lib/axios";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
   setLoginVisible,
   setNavigationDrawerOpenedFromHeader,
@@ -98,7 +98,7 @@ const TopCommunitiesSection = () => {
 };
 
 const SignUpPrompt = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return (
     <div className="mt-5 p-4 rounded-lg bg-gray-100 text-sm">
       <p className="text-gray-700 mb-3">
@@ -131,11 +131,13 @@ const SignUpPrompt = () => {
 };
 
 const NavigationDrawer = () => {
-  const dispatch = useDispatch();
-  const isVisible = useSelector((state) => state.app.navigationDrawerVisible);
+  const dispatch = useAppDispatch();
+  const isVisible = useAppSelector(
+    (state) => state.app.navigationDrawerVisible,
+  );
   const [isVisibleCreateCommunityForm, setIsVisibleCreateCommunityForm] =
     useState(false);
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
 
   const joinedSubreddits = useMemo(
     () =>
@@ -149,7 +151,7 @@ const NavigationDrawer = () => {
   const isHomePage = ["/", "/top"].includes(location.pathname);
 
   const [isMobile, setIsMobile] = useState("not-initialized");
-  const navigationDrawerOpenedFromHeader = useSelector(
+  const navigationDrawerOpenedFromHeader = useAppSelector(
     (state) => state.app.navigationDrawerOpenedFromHeader,
   );
 

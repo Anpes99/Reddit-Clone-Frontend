@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../app/hooks";
 import {
   setUser,
   setLoginVisible,
@@ -10,7 +10,7 @@ import axios from "axios";
 const useSignIn = () => {
   const [success, setSuccess] = useState(false);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const signIn = async ({ username, password }) => {
     try {

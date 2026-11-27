@@ -5,7 +5,7 @@ import {
   setEmailVerificationModal,
   setSignUpVisible,
 } from "../../../app/slices/appSlice";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../../app/hooks";
 import Axios from "../../../shared/lib/axios";
 import Joi from "joi";
 
@@ -112,7 +112,7 @@ export const SignUpContainer = ({ onSubmit, newError }) => {
 //type props = Array<{signIn:({ username, password }:Credentials)=>Promise<AxiosResponse<any, any>>, success?:boolean, error?: unknown|null}>
 const SignUp = () => {
   const [newError, setNewError] = useState(null);
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const onSubmit = async (values) => {
     try {

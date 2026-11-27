@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import axios from "axios";
 import { addGlobalNotification } from "../../app/slices/appSlice";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../app/hooks";
 
 const ResetPasswordPage = () => {
   const [password, setPassword] = useState("");
@@ -13,7 +13,7 @@ const ResetPasswordPage = () => {
   const [searchParams] = useSearchParams();
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   if (!searchParams.get("token")) return;
 

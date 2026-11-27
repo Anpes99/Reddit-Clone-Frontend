@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { addGlobalNotification } from "../../app/slices/appSlice";
 
 import UserPageActivityFeed from "./components/UserPageActivityFeed";
@@ -351,8 +351,8 @@ const UserInfoSectionSmallScreen = ({
 
 const UserPage = () => {
   const viewedUserUsername = useParams().username;
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const currentlySelectedContent =

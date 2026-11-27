@@ -2,7 +2,7 @@ import { ChatIcon, PencilIcon, TrashIcon } from "@heroicons/react/outline";
 import moment from "moment";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { Button, Dialog, DialogActions, DialogTitle } from "@mui/material";
 import TextareaAutosize from "react-textarea-autosize";
 import Axios from "../../../shared/lib/axios";
@@ -16,8 +16,8 @@ import { SubredditPermissions } from "../../../enums/subreddit.enum";
 
 const PostPageMainInfoSection = ({ post, onPostUpdated }) => {
   const date = new Date(post?.createdAt);
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const navigate = useNavigate();
   const isAuthor = !!user && user.username === post?.user?.username;
   const moderatorRole = user?.moderatedSubreddits?.find(

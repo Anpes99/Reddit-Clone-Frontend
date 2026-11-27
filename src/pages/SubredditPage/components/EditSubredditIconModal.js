@@ -2,7 +2,7 @@ import { Formik, useFormikContext } from "formik";
 
 import Axios from "../../../shared/lib/axios";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
   addGlobalNotification,
   setCurrentSubreddit,
@@ -14,7 +14,9 @@ import { uploadImageToS3 } from "../../../shared/utils/utils";
 const initialValues = { subredditIconUrl: "" };
 
 const AvatarOptions = ({ iconsToShow = 16 }) => {
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const { setFieldValue, values } = useFormikContext();
   const [seeds, setSeeds] = useState(() =>
     Array(iconsToShow)
@@ -112,8 +114,10 @@ const AvatarOptions = ({ iconsToShow = 16 }) => {
 
 const EditSubredditIconModal = ({ isVisible, closeForm }) => {
   const [loading, setLoading] = useState(false);
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
-  const dispatch = useDispatch();
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
+  const dispatch = useAppDispatch();
   const onSubmit = async (values) => {
     setLoading(true);
 

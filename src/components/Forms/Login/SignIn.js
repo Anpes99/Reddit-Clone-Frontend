@@ -4,7 +4,7 @@ import FormikTextInput from "../../Formik/FormikTextInput";
 import * as yup from "yup";
 import useSignIn from "../../../hooks/useSignIn";
 
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../../app/hooks";
 import {
   setForgottenPasswordModalVisible,
   setLoginVisible,
@@ -27,7 +27,7 @@ const validationSchema = yup.object().shape({
 });
 
 export const SignInContainer = ({ onSubmit, newError }) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return (
     <Formik
       validationSchema={validationSchema}

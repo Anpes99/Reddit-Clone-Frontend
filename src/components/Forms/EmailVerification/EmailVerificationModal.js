@@ -4,14 +4,14 @@ import {
   setEmailVerificationModal,
   setLoginVisible,
 } from "../../../app/slices/appSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { CheckCircle, Mail } from "@mui/icons-material";
 import axios from "axios";
 import { useState } from "react";
 
 const EmailVerificationModal = () => {
-  const dispatch = useDispatch();
-  const emailVerificationModalState = useSelector(
+  const dispatch = useAppDispatch();
+  const emailVerificationModalState = useAppSelector(
     (state) => state.app.emailVerificationModal,
   );
   const [emailResent, setEmailResent] = useState(false);

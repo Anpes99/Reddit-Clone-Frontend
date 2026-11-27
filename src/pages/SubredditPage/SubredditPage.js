@@ -5,7 +5,7 @@ import {
   setCurrentSubreddit,
   setHeaderDropDownVisible,
 } from "../../app/slices/appSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 
 import JoinSubredditButton from "../../components/Buttons/JoinSubredditButton";
 import DefaultSubredditIcon from "../../assets/icons/DefaultSubredditIcon";
@@ -30,16 +30,18 @@ const EditIconButton = ({ className, onClick }) => (
 );
 
 const SubredditPage = ({ orderType = "new" }) => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const subredditName = useParams().subredditName;
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const [isVisibleEditSubredditIconModal, setIsVisibleEditSubredditIconModal] =
     useState(false);
   const [
     isVisibleEditSubredditPageBackgroundModal,
     setIsVisibleEditSubredditPageBackgroundModal,
   ] = useState(false);
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
   const canManageSettings = hasSubredditPermission(
     getModeratorRole(user, currentSubreddit?.name),
     SubredditPermissions.SETTINGS_MANAGE,

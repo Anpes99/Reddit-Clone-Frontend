@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "../../../app/hooks";
 import { useNavigate, useParams } from "react-router";
 import { TextareaAutosize } from "@mui/material";
 import Dropzone, { Preview } from "react-dropzone-uploader";
@@ -15,7 +15,7 @@ const NewPostForm = () => {
   const [loading, setLoading] = useState(false);
   const [img, setImg] = useState(null);
   const subredditName = useParams().subredditName;
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(false);
   const navigate = useNavigate();

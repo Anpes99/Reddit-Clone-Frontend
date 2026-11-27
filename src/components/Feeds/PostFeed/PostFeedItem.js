@@ -1,7 +1,7 @@
 import moment from "moment";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
   Button,
   Dialog,
@@ -110,8 +110,8 @@ const PostFeedItem = ({ post }) => {
   const date = new Date(post.createdAt);
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const [isDeleted, setIsDeleted] = useState(false);
 
   const isAuthor = !!user && user.username === post?.user?.username;

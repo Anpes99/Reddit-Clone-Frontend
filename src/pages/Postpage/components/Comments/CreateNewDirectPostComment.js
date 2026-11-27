@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../../../app/hooks";
 import TextareaAutosize from "react-textarea-autosize";
 import handleSubmitComment from "../../utils/handleSubmitComment";
 import { setLoginVisible } from "../../../../app/slices/appSlice";
@@ -11,7 +11,7 @@ const CreateNewDirectPostComment = ({ user, post }) => {
 
   const [commentPostMessage, setCommentPostMessage] = useState(null);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return (
     <div className="">

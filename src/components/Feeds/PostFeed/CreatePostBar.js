@@ -1,15 +1,15 @@
 import { UserIcon } from "@heroicons/react/outline";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useNavigate } from "react-router";
 import { setLoginVisible } from "../../../app/slices/appSlice";
 import UserAvatarImg from "../../Users/UserAvatarImg";
 
 const CreatePostBar = () => {
-  const user = useSelector((state) => state.app.user);
-  const subredditName = useSelector(
+  const user = useAppSelector((state) => state.app.user);
+  const subredditName = useAppSelector(
     (state) => state.app.currentSubreddit?.name,
   );
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   if (!subredditName) return null;

@@ -4,10 +4,10 @@ import {
   setLoginVisible,
   setSignUpVisible,
 } from "../../../app/slices/appSlice";
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../../app/hooks";
 
 function LoginForm() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   return (
     <div

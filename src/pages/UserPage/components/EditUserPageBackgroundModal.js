@@ -4,7 +4,7 @@ import Axios from "../../../shared/lib/axios";
 import { useState } from "react";
 import { Close } from "@mui/icons-material";
 import ImageUpload from "../../../components/Shared/ImageUpload";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { addGlobalNotification } from "../../../app/slices/appSlice";
 import { uploadImageToS3 } from "../../../shared/utils/utils";
 
@@ -17,8 +17,8 @@ const EditUserPageBackgroundModal = ({
   currentImageUrl,
 }) => {
   const [message, setMessage] = useState("");
-  const user = useSelector((state) => state.app.user);
-  const dispatch = useDispatch();
+  const user = useAppSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
 
   const [loading, setLoading] = useState(false);
   const onSubmit = async (values) => {

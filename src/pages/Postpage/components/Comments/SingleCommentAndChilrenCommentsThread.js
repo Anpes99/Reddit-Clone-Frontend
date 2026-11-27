@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
 import CommentActionsBar from "./CommentActionsBar";
 import Avatar from "./Avatar";
 import { useState } from "react";
@@ -13,8 +13,8 @@ import { SubredditPermissions } from "../../../../enums/subreddit.enum";
 import { DELETED_COMMENT_TEXT } from "../../../../constants/comment";
 
 const SingleCommentInfoAndActions = ({ post, comment }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
 
   const [text, setText] = useState(comment.text);
   const [isEditing, setIsEditing] = useState(false);

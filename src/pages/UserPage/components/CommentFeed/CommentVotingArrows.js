@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../../app/hooks";
 import {
   handleDislikeComment,
   handleLikeComment,
@@ -40,8 +40,8 @@ const CommentLikes = ({ comment, className }) => {
 };
 
 const CommentVotingArrows = ({ comment, numberColor }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const [loading, setLoading] = useState(false);
   return (
     <>

@@ -2,10 +2,9 @@ import { XIcon, PhotographIcon } from "@heroicons/react/outline";
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import PostPageMainInfoSection from "./components/PostPageItem";
-import { useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { setHeaderDropDownVisible } from "../../app/slices/appSlice";
 import SubredditInfo from "../SubredditPage/components/SubredditInfo";
-import { useSelector } from "react-redux";
 import TopCommunities from "../../components/Subreddits/TopCommunities";
 import CreateNewDirectPostComment from "./components/Comments/CreateNewDirectPostComment";
 import PostPageCommentsSortingSection from "./components/Comments/PostPageCommentsSortingSection";
@@ -22,9 +21,9 @@ const PostPage = () => {
   const [searchParams] = useSearchParams();
   const sortBy = searchParams.get("sortBy");
   const order = searchParams.get("order");
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
 
   const query = new URLSearchParams();
   if (sortBy) query.set("sortBy", sortBy);

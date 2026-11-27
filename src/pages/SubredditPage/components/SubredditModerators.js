@@ -1,10 +1,12 @@
 import { Link } from "react-router";
-import { useSelector } from "react-redux";
+import { useAppSelector } from "../../../app/hooks";
 import UserAvatarImg from "../../../components/Users/UserAvatarImg";
 import ModeratorRoleBadge from "../../../components/Subreddits/ModeratorRoleBadge";
 
 const SubredditModerators = ({ style }) => {
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const moderators = currentSubreddit?.moderators;
 
   if (!moderators?.length) {

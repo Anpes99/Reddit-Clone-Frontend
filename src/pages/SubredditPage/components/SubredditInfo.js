@@ -2,7 +2,7 @@ import {
   addGlobalNotification,
   setCurrentSubreddit,
 } from "../../../app/slices/appSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 
 import { useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
@@ -30,7 +30,7 @@ const SubredditIntroductionAndEditSection = ({
     useState(false);
   const [loading, setLoading] = useState(false);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleSave = async () => {
     setLoading(true);
@@ -126,12 +126,14 @@ const SubredditInfoSkeleton = ({ style }) => (
 );
 
 const SubredditInfo = ({ style = {}, isOnPostPage }) => {
-  const dispatch = useDispatch();
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const dispatch = useAppDispatch();
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const navigate = useNavigate();
   const subredditName = useParams().subredditName;
 
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
   const canManageSettings = hasSubredditPermission(
     getModeratorRole(user, currentSubreddit?.name),
     SubredditPermissions.SETTINGS_MANAGE,

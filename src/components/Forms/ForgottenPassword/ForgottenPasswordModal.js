@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
   setForgottenPasswordModalVisible,
   setLoginVisible,
@@ -10,8 +10,8 @@ const ForgottenPasswordModal = () => {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
-  const dispatch = useDispatch();
-  const isVisible = useSelector(
+  const dispatch = useAppDispatch();
+  const isVisible = useAppSelector(
     (state) => state.app.forgottenPasswordModalVisible,
   );
   if (!isVisible) return;

@@ -1,4 +1,4 @@
-import { useDispatch } from "react-redux";
+import { useAppDispatch } from "../../app/hooks";
 import { setHeaderDropDownVisible } from "../../app/slices/appSlice";
 
 import SearchPageList from "./components/SearchPageList";
@@ -31,7 +31,7 @@ const SearchPageContentSelectionButtons = ({
 };
 
 const SearchPage = () => {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const [searchParams] = useSearchParams();
 

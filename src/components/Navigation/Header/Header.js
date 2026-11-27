@@ -2,9 +2,8 @@ import { PlusIcon, SearchIcon } from "@heroicons/react/outline";
 import { UserIcon } from "@heroicons/react/outline";
 import { ChevronDownIcon, MenuIcon } from "@heroicons/react/solid";
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { useNavigate, useSearchParams } from "react-router";
-import { useDispatch } from "react-redux";
 import {
   setHeaderDropDownVisible,
   setLoginVisible,
@@ -28,12 +27,14 @@ import ForgottenPasswordModal from "../../Forms/ForgottenPassword/ForgottenPassw
 import useLogout from "../../../hooks/useLogout";
 
 const Header = () => {
-  const dropDownVisible = useSelector(
+  const dropDownVisible = useAppSelector(
     (state) => state.app.headerDropDownVisible,
   );
-  const currentSubreddit = useSelector((state) => state.app.currentSubreddit);
+  const currentSubreddit = useAppSelector(
+    (state) => state.app.currentSubreddit,
+  );
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const [searchResults, setSearchResults] = useState([]);
   const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
@@ -50,20 +51,20 @@ const Header = () => {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [searchSuggestionsOpen]);
 
-  const loginVisible = useSelector((state) => state.app.loginVisible);
-  const signUpVisible = useSelector((state) => state.app.signUpVisible);
-  const forgottenPasswordModalVisible = useSelector(
+  const loginVisible = useAppSelector((state) => state.app.loginVisible);
+  const signUpVisible = useAppSelector((state) => state.app.signUpVisible);
+  const forgottenPasswordModalVisible = useAppSelector(
     (state) => state.app.forgottenPasswordModalVisible,
   );
-  const emailVerificationModal = useSelector(
+  const emailVerificationModal = useAppSelector(
     (state) => state.app.emailVerificationModal,
   );
 
-  const user = useSelector((state) => state.app.user);
+  const user = useAppSelector((state) => state.app.user);
 
   const [logout] = useLogout();
 
-  const globalNotifications = useSelector(
+  const globalNotifications = useAppSelector(
     (state) => state.app.globalNotifications,
   );
 
@@ -91,7 +92,7 @@ const Header = () => {
     );
     setSearchResults(response.data.result);
   }, 200);
-  const navigationDrawerVisible = useSelector(
+  const navigationDrawerVisible = useAppSelector(
     (state) => state.app.navigationDrawerVisible,
   );
 

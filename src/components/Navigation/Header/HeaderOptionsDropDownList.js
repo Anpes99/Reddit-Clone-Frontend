@@ -1,4 +1,4 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
   setHeaderDropDownVisible,
   setLoginVisible,
@@ -9,8 +9,8 @@ import { useNavigate } from "react-router";
 import { useEffect, useRef } from "react";
 
 const HeaderOptionsDropDownList = ({ isVisible, toggleRef }) => {
-  const dispatch = useDispatch();
-  const user = useSelector((state) => state.app.user);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.app.user);
   const [logout] = useLogout();
   const navigate = useNavigate();
 
