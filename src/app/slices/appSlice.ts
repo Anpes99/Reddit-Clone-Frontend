@@ -1,7 +1,8 @@
-import { createSlice, nanoid } from "@reduxjs/toolkit";
+import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
+import type { CurrentUser } from "../../types/user";
 
 const initialState = {
-  user: null,
+  user: null as CurrentUser | null,
   headerDropDownVisible: false,
   loginVisible: false,
   signUpVisible: false,
@@ -17,7 +18,7 @@ export const appSlice = createSlice({
   name: "app",
   initialState,
   reducers: {
-    setUser: (state, action) => {
+    setUser: (state, action: PayloadAction<CurrentUser | null>) => {
       state.user = action.payload;
     },
     setHeaderDropDownVisible: (state, action) => {

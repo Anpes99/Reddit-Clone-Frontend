@@ -3,6 +3,8 @@ export const SubredditModeratorRole = Object.freeze({
   MODERATOR: "moderator",
   MODERATOR_LIMITED: "moderator_limited",
 });
+export type SubredditModeratorRole =
+  (typeof SubredditModeratorRole)[keyof typeof SubredditModeratorRole];
 
 export const SubredditPermissions = Object.freeze({
   POSTS_MANAGE: "posts.manage",
@@ -10,3 +12,5 @@ export const SubredditPermissions = Object.freeze({
   SETTINGS_MANAGE: "settings.manage",
   MODERATORS_MANAGE: "moderators.manage",
 });
+export type SubredditPermission =
+  (typeof SubredditPermissions)[keyof typeof SubredditPermissions];
