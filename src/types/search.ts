@@ -1,4 +1,5 @@
 import type { FeedPost } from "./post";
+import type { Subreddit } from "./subreddit";
 
 export type SearchItemsType = "posts" | "communities";
 export type SearchOrderType = "NEW" | "TOP";
@@ -11,12 +12,10 @@ export type SearchPostsResponse = {
   searchWordEmbedding?: string;
 };
 
-export type SearchSubreddit = {
-  id: number;
-  name: string;
-  description: string;
-  memberCount: number;
-  iconUrl: string | null;
+export type SearchSubreddit = Pick<
+  Subreddit,
+  "id" | "name" | "description" | "memberCount" | "iconUrl"
+> & {
   onlineUserCount: number;
 };
 
