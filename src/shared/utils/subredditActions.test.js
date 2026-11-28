@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import Axios from "../lib/axios";
 import { addGlobalNotification, setUser } from "../../app/slices/appSlice";
 import { handleJoinSubreddit, handleLeaveSubreddit } from "./subredditActions";
@@ -6,6 +7,9 @@ jest.mock("../lib/axios", () => ({
   __esModule: true,
   default: { post: jest.fn(), delete: jest.fn() },
 }));
+
+const responseError = (status) =>
+  new AxiosError("Request failed", undefined, undefined, undefined, { status });
 
 beforeEach(() => {
   jest.spyOn(console, "log").mockImplementation(() => {});
@@ -21,17 +25,22 @@ describe("handleJoinSubreddit", () => {
     const dispatch = jest.fn();
     Axios.post.mockResolvedValue({ status: 200 });
 
-    await handleJoinSubreddit(user, { id: 2 }, dispatch);
+    await handleJoinSubreddit(
+      user,
+      { id: 2, name: "cats", iconUrl: null, memberCount: 5, moderators: [] },
+      dispatch,
+    );
 
     expect(Axios.post).toHaveBeenCalledWith("/api/subreddits/2/user");
-    expect(dispatch).toHaveBeenCalledWith(
-      setUser({ id: 1, subreddits: [{ id: 1 }, { id: 2 }] }),
-    );
+    expect(dispatch.mock.calls[0][0].payload.subreddits).toStrictEqual([
+      { id: 1 },
+      { id: 2, name: "cats", iconUrl: null },
+    ]);
   });
 
   it("leaves the user unchanged and shows an error when the request fails", async () => {
     const dispatch = jest.fn();
-    Axios.post.mockRejectedValue({ response: { status: 500 } });
+    Axios.post.mockRejectedValue(responseError(500));
 
     await handleJoinSubreddit({ id: 1, subreddits: [] }, { id: 2 }, dispatch);
 
@@ -46,7 +55,9 @@ describe("handleJoinSubreddit", () => {
 
   it("shows an error when the connection is lost", async () => {
     const dispatch = jest.fn();
-    Axios.post.mockRejectedValue({ code: "ERR_NETWORK" });
+    Axios.post.mockRejectedValue(
+      new AxiosError("Network Error", "ERR_NETWORK"),
+    );
 
     await handleJoinSubreddit({ id: 1, subreddits: [] }, { id: 2 }, dispatch);
 
@@ -60,7 +71,7 @@ describe("handleJoinSubreddit", () => {
 
   it("does not add a second notification when rate limited", async () => {
     const dispatch = jest.fn();
-    Axios.post.mockRejectedValue({ response: { status: 429 } });
+    Axios.post.mockRejectedValue(responseError(429));
 
     await handleJoinSubreddit({ id: 1, subreddits: [] }, { id: 2 }, dispatch);
 
@@ -85,7 +96,7 @@ describe("handleLeaveSubreddit", () => {
   it("leaves the user unchanged and shows an error when the request fails", async () => {
     const user = { id: 1, subreddits: [{ id: 2 }] };
     const dispatch = jest.fn();
-    Axios.delete.mockRejectedValue({ response: { status: 500 } });
+    Axios.delete.mockRejectedValue(responseError(500));
 
     await handleLeaveSubreddit(user, { id: 2 }, dispatch);
 
