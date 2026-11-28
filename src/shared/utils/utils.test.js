@@ -3,42 +3,11 @@ import Axios from "../lib/axios";
 import socket from "../lib/socket";
 import { setUser } from "../../app/slices/appSlice";
 import {
-  createOrUpdateObjInListById,
   handleDislikePost,
   handleLikePost,
   makeStringSafeForURL,
   uploadImageToS3,
 } from "./utils";
-
-describe("createOrUpdateObjInListById", () => {
-  it("adds an object that is not in the list", () => {
-    expect(createOrUpdateObjInListById([{ id: 1 }], { id: 2 })).toEqual([
-      { id: 1 },
-      { id: 2 },
-    ]);
-  });
-
-  it("replaces an object with the same id without mutating the list", () => {
-    const list = [{ id: 1, rating: 1 }];
-
-    expect(createOrUpdateObjInListById(list, { id: 1, rating: -1 })).toEqual([
-      { id: 1, rating: -1 },
-    ]);
-    expect(list).toEqual([{ id: 1, rating: 1 }]);
-  });
-
-  it("removes the object when its rating becomes 0", () => {
-    expect(
-      createOrUpdateObjInListById(
-        [
-          { id: 1, rating: 1 },
-          { id: 2, rating: 1 },
-        ],
-        { id: 1, rating: 0 },
-      ),
-    ).toEqual([{ id: 2, rating: 1 }]);
-  });
-});
 
 describe("makeStringSafeForURL", () => {
   it("turns a post title into a lowercase slug", () => {

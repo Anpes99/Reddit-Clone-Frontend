@@ -1,9 +1,19 @@
 import axios from "axios";
 import { setUser } from "../../app/slices/appSlice";
+import type { AppDispatch } from "../../app/store";
 import Axios from "../lib/axios";
 import socket from "../lib/socket";
+import type { Post } from "../../types/post";
+import type { VoteResult } from "../../types/socket";
+import type { CurrentUser, RatedPost } from "../../types/user";
 
-export const createOrUpdateObjInListById = (arr, obj) => {
+type PresignedS3Upload = {
+  url: string;
+  fields: Record<string, string>;
+  key: string;
+};
+
+const applyUserRatedPostsChange = (arr: RatedPost[], obj: RatedPost) => {
   const newArr = [...arr];
   const index = arr.findIndex((o) => o.id === obj.id);
 
@@ -20,25 +30,29 @@ export const createOrUpdateObjInListById = (arr, obj) => {
   return newArr;
 };
 
-export const handleLikeComment = async (commentId) => {
+export const handleLikeComment = async (commentId: number) => {
   socket.emit("likeComment", { commentId });
-  return new Promise((resolve) => {
+  return new Promise<void>((resolve) => {
     setTimeout(() => {
       resolve();
     }, 3000);
   });
 };
-export const handleDislikeComment = async (commentId) => {
+export const handleDislikeComment = async (commentId: number) => {
   socket.emit("dislikeComment", { commentId });
-  return new Promise((resolve) => {
+  return new Promise<void>((resolve) => {
     setTimeout(() => {
       resolve();
     }, 3000);
   });
 };
 
-export const handleLikePost = async (post, user, dispatch) => {
-  let a;
+export const handleLikePost = async (
+  post: Pick<Post, "id">,
+  user: CurrentUser,
+  dispatch: AppDispatch,
+) => {
+  let a: VoteResult | undefined;
   socket.emit(
     "likePost",
     {
@@ -51,7 +65,7 @@ export const handleLikePost = async (post, user, dispatch) => {
         updatedUser.ratedPosts =
           data.newRating === 0
             ? updatedUser.ratedPosts.filter((p) => p.id !== post.id)
-            : await createOrUpdateObjInListById(updatedUser.ratedPosts, {
+            : applyUserRatedPostsChange(updatedUser.ratedPosts, {
                 id: post.id,
                 rating: data.newRating,
               });
@@ -66,8 +80,12 @@ export const handleLikePost = async (post, user, dispatch) => {
     }, 3000);
   });
 };
-export const handleDislikePost = async (post, user, dispatch) => {
-  let a;
+export const handleDislikePost = async (
+  post: Pick<Post, "id">,
+  user: CurrentUser,
+  dispatch: AppDispatch,
+) => {
+  let a: VoteResult | undefined;
   await socket.emit(
     "dislikePost",
     {
@@ -77,7 +95,7 @@ export const handleDislikePost = async (post, user, dispatch) => {
       a = data;
       if (data.success) {
         const updatedUser = { ...user };
-        updatedUser.ratedPosts = await createOrUpdateObjInListById(
+        updatedUser.ratedPosts = applyUserRatedPostsChange(
           updatedUser.ratedPosts,
           { id: post.id, rating: data.newRating },
         );
@@ -93,7 +111,10 @@ export const handleDislikePost = async (post, user, dispatch) => {
   });
 };
 
-export const makeStringSafeForURL = (input, { maxLen = 140 } = {}) => {
+export const makeStringSafeForURL = (
+  input: string | null | undefined,
+  { maxLen = 140 } = {},
+) => {
   if (input == null) return "";
   let s = String(input).trim();
 
@@ -101,7 +122,7 @@ export const makeStringSafeForURL = (input, { maxLen = 140 } = {}) => {
   s = s.normalize("NFC");
 
   // Replace punctuation with words
-  const map = {
+  const map: Record<string, string> = {
     "?": "question",
     "!": "exclamation",
     "&": "and",
@@ -146,8 +167,8 @@ export const makeStringSafeForURL = (input, { maxLen = 140 } = {}) => {
   return s.slice(0, maxLen);
 };
 
-export const uploadImageToS3 = async (imgFile) => {
-  const getRegion = (url) => {
+export const uploadImageToS3 = async (imgFile: File) => {
+  const getRegion = (url: string) => {
     try {
       const hostname = new URL(url).hostname;
 
@@ -163,7 +184,7 @@ export const uploadImageToS3 = async (imgFile) => {
     }
   };
 
-  const res = await Axios.get("/api/utils/s3Url");
+  const res = await Axios.get<{ url: PresignedS3Upload }>("/api/utils/s3Url");
   const s3Data = res.data.url;
 
   const formData = new FormData();
