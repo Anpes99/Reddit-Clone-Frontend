@@ -8,11 +8,12 @@
     "noEmit": true,
     "isolatedModules": true,
 
-    // Loose during the JS -> TS migration; tighten once src/ is all .ts/.tsx
+    // JS files are allowed and unchecked during the JS -> TS migration
     "allowJs": true,
     "checkJs": false,
-    "strict": false,
+    "strict": true,
     "strictNullChecks": true,
+    "noImplicitAny": true,
 
     "esModuleInterop": true,
     "resolveJsonModule": true,
