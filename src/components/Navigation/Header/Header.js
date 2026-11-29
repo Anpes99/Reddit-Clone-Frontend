@@ -1,9 +1,9 @@
-import { PlusIcon, SearchIcon } from "@heroicons/react/outline";
+import { PlusIcon } from "@heroicons/react/outline";
 import { UserIcon } from "@heroicons/react/outline";
 import { ChevronDownIcon, MenuIcon } from "@heroicons/react/solid";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   setHeaderDropDownVisible,
   setLoginVisible,
@@ -16,11 +16,10 @@ import LoginForm from "../../Forms/Login/LoginForm";
 import SignUpForm from "../../Forms/SignUp/SignUpForm";
 import { Alert, AlertTitle, Tooltip } from "@mui/material";
 
-import _ from "lodash";
 import RedditTextIcon from "../../../assets/icons/RedditTextIcon";
 import RedditIcon from "../../../assets/icons/RedditIcon";
 import HeaderOptionsDropDownList from "./HeaderOptionsDropDownList";
-import Axios from "../../../shared/lib/axios";
+import HeaderSearchBar from "./HeaderSearchBar";
 import UserAvatarImg from "../../Users/UserAvatarImg";
 import EmailVerificationModal from "../../Forms/EmailVerification/EmailVerificationModal";
 import ForgottenPasswordModal from "../../Forms/ForgottenPassword/ForgottenPasswordModal";
@@ -35,21 +34,6 @@ const Header = () => {
   );
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-
-  const [searchResults, setSearchResults] = useState([]);
-  const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
-  const searchContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (!searchSuggestionsOpen) return;
-    const handlePointerDown = (e) => {
-      if (!searchContainerRef.current?.contains(e.target)) {
-        setSearchSuggestionsOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [searchSuggestionsOpen]);
 
   const loginVisible = useAppSelector((state) => state.app.loginVisible);
   const signUpVisible = useAppSelector((state) => state.app.signUpVisible);
@@ -68,30 +52,6 @@ const Header = () => {
     (state) => state.app.globalNotifications,
   );
 
-  const [searchParams] = useSearchParams();
-
-  const searchQuery = searchParams.get("searchquery");
-  const [searchWord, setSearchWord] = useState(searchQuery || "");
-
-  const handleSearchWordChange = (e) => {
-    setSearchWord(e.target.value);
-    setSearchSuggestionsOpen(true);
-    debouncedSearch(e.target.value);
-  };
-
-  const debouncedSearch = _.debounce(async (word) => {
-    if (!word) {
-      setSearchResults([]);
-      return;
-    }
-
-    const response = await Axios.post(
-      "/api/search/suggestions",
-      { searchWord: word },
-      {},
-    );
-    setSearchResults(response.data.result);
-  }, 200);
   const navigationDrawerVisible = useAppSelector(
     (state) => state.app.navigationDrawerVisible,
   );
@@ -147,7 +107,7 @@ const Header = () => {
 
   return (
     <>
-      {globalNotifications.length ? (
+      {!!globalNotifications.length && (
         <div className="fixed right-4 top-[calc(var(--header-height)+12px)] z-[2000] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3">
           {globalNotifications.map((notification) => (
             <Alert
@@ -170,8 +130,6 @@ const Header = () => {
             </Alert>
           ))}
         </div>
-      ) : (
-        <></>
       )}
       <header
         ref={headerRef}
@@ -203,51 +161,7 @@ const Header = () => {
             <RedditTextIcon />
           </div>
         </Link>
-        <div
-          ref={searchContainerRef}
-          className="w-full sm:w-auto flex flex-col border rounded-sm relative bg-gray-100 basis-full flex-shrink min-w-0"
-        >
-          <SearchIcon className="hidden sm:inline-block pl-4 h-7 top-1/2 translate-y-[-50%] text-gray-400 absolute" />
-          <input
-            value={searchWord}
-            onChange={handleSearchWordChange}
-            onFocus={() => setSearchSuggestionsOpen(true)}
-            className="flex flex-grow bg-gray-200 p-2 text-gray-700 placeholder:text-gray-500 sm:pl-20 hover:bg-white focus:bg-white min-w-0"
-            placeholder="Search Reddit"
-            type="text"
-            maxLength={500}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && searchWord.length) {
-                setSearchResults([]);
-                navigate(
-                  `/search?type=posts&sort=TOP&searchquery=${encodeURIComponent(searchWord)}`,
-                );
-              }
-            }}
-          />
-          {searchSuggestionsOpen && searchResults.length ? (
-            <>
-              <div className="p-2 bg-white border-t border-gray-200 absolute w-full top-full">
-                <div className="text-sm text-gray-500">Search suggestions:</div>
-                <ul className="mt-1 space-y-1">
-                  {searchResults.map((searchResult) => (
-                    <li key={"search-suggestion-" + searchResult.name}>
-                      <Link
-                        onClick={() => setSearchSuggestionsOpen(false)}
-                        to={`/r/${searchResult.name}`}
-                        className="hover:underline"
-                      >
-                        {searchResult.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          ) : (
-            <></>
-          )}
-        </div>
+        <HeaderSearchBar />
 
         <div className="flex items-center space-x-3 p-4 sm:pr-10">
           {currentSubreddit && (
