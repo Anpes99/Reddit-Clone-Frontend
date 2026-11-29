@@ -3,7 +3,7 @@ import { UserIcon } from "@heroicons/react/outline";
 import { ChevronDownIcon, MenuIcon } from "@heroicons/react/solid";
 import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import {
   setHeaderDropDownVisible,
   setLoginVisible,
@@ -173,7 +173,7 @@ const Header = () => {
       ) : (
         <></>
       )}
-      <div
+      <header
         ref={headerRef}
         className=" relative  lg:fixed lg:top-0 lg:left-0 w-full  sm:pb-0 flex sm:flex-row min-h-12 bg-white  items-center justify-between z-[150] pl-0 sm:pl-2 sm:space-x-2 border-b-[3px] "
       >
@@ -197,18 +197,12 @@ const Header = () => {
           <MenuIcon className="text-gray-400" style={{ height: "25px" }} />
         </button>
 
-        <div
-          onClick={() => {
-            setSearchResults([]);
-            navigate("/");
-          }}
-          className=" h-full flex items-center space-x-1 cursor-pointer"
-        >
+        <Link to={"/"} className=" h-full flex items-center space-x-1">
           <RedditIcon />
           <div className="hidden md:inline">
             <RedditTextIcon />
           </div>
-        </div>
+        </Link>
         <div
           ref={searchContainerRef}
           className="w-full sm:w-auto flex flex-col border rounded-sm relative bg-gray-100 basis-full flex-shrink min-w-0"
@@ -237,15 +231,14 @@ const Header = () => {
                 <div className="text-sm text-gray-500">Search suggestions:</div>
                 <ul className="mt-1 space-y-1">
                   {searchResults.map((searchResult) => (
-                    <li
-                      key={"search-suggestion-" + searchResult.name}
-                      onClick={() => {
-                        setSearchResults([]);
-                        navigate(`/r/${searchResult.name}`);
-                      }}
-                      className="cursor-pointer hover:underline"
-                    >
-                      {searchResult.name}
+                    <li key={"search-suggestion-" + searchResult.name}>
+                      <Link
+                        onClick={() => setSearchSuggestionsOpen(false)}
+                        to={`/r/${searchResult.name}`}
+                        className="hover:underline"
+                      >
+                        {searchResult.name}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -271,31 +264,30 @@ const Header = () => {
               </button>
             </Tooltip>
           )}
-          {
-            <button
-              onClick={() => {
-                if (signUpVisible) {
-                  dispatch(setSignUpVisible(false));
-                }
-                dispatch(setLoginVisible(true));
-              }}
-              className={`hidden  ${
-                user ? "" : "sm:inline-block"
-              } btn hover:bg-blue-50 text-blue-500 border-blue-500 `}
-            >
-              <p className="whitespace-nowrap">Log In</p>
-            </button>
-          }
-          {
-            <button
-              onClick={logout}
-              className={`hidden  ${
-                user ? "sm:inline-block" : ""
-              } btn hover:bg-blue-50 text-blue-500 border-blue-500 flex-shrink-0`}
-            >
-              <p className="whitespace-nowrap">Log Out</p>
-            </button>
-          }
+
+          <button
+            onClick={() => {
+              if (signUpVisible) {
+                dispatch(setSignUpVisible(false));
+              }
+              dispatch(setLoginVisible(true));
+            }}
+            className={`hidden ${
+              user ? "" : "sm:inline-block"
+            } btn hover:bg-blue-50 text-blue-500 border-blue-500 whitespace-nowrap`}
+          >
+            Log In
+          </button>
+
+          <button
+            onClick={logout}
+            className={`hidden  ${
+              user ? "sm:inline-block" : ""
+            } btn hover:bg-blue-50 text-blue-500 border-blue-500 flex-shrink-0 whitespace-nowrap`}
+          >
+            Log Out
+          </button>
+
           <button
             onClick={() => {
               if (loginVisible) {
@@ -305,16 +297,16 @@ const Header = () => {
             }}
             className={` ${
               user ? "" : "sm:inline-block"
-            } hidden  btn bg-blue-500 text-white  hover:bg-blue-400`}
+            } hidden  btn bg-blue-500 text-white  hover:bg-blue-400 whitespace-nowrap`}
           >
-            <p className="whitespace-nowrap">Sign Up</p>
+            Sign Up
           </button>
-          <div
+          <button
             ref={dropDownOptionsToggleRef}
             onClick={() => {
               dispatch(setHeaderDropDownVisible(!dropDownVisible));
             }}
-            className="min-w-max px-2 rounded-sm md:px-4 flex items-center text-gray-400 border self-stretch border-gray-50 hover:border-gray-300 transition-all cursor-pointer"
+            className="min-w-max px-2 rounded-sm md:px-4 flex items-center text-gray-400 border self-stretch border-gray-50 hover:border-gray-300 transition-all"
           >
             {user ? (
               <UserAvatarImg url={user.avatarImageUrl} size={"30px"} />
@@ -324,14 +316,14 @@ const Header = () => {
                 <ChevronDownIcon className="h-4 -ml-1" />
               </>
             )}
-          </div>
+          </button>
         </div>
 
         <HeaderOptionsDropDownList
           isVisible={dropDownVisible}
           toggleRef={dropDownOptionsToggleRef}
         />
-      </div>
+      </header>
       {loginVisible && (
         <div
           className={`${
