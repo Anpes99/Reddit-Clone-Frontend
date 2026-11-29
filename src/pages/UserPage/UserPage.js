@@ -4,10 +4,7 @@ import { addGlobalNotification } from "../../app/slices/appSlice";
 
 import UserPageActivityFeed from "./components/UserPageActivityFeed";
 import { useState } from "react";
-import { ArrowSmUpIcon } from "@heroicons/react/outline";
-import { ArrowSmDownIcon } from "@heroicons/react/outline";
 import Axios from "../../shared/lib/axios";
-import { ImageOutlined } from "@mui/icons-material";
 import EditUserAvatarImageModal from "./components/EditUserAvatarImageModal";
 import EditUserPageBackgroundModal from "./components/EditUserPageBackgroundModal";
 import NotFound from "../../components/Shared/NotFound";
@@ -16,129 +13,8 @@ import usePageResource from "../../hooks/usePageResource";
 import ModeratedCommunities from "./components/ModeratedCommunities";
 import UserIntroductionSection from "./components/UserIntroductionSection";
 import UserPageContentSelectionButtons from "./components/UserPageContentSelectionButtons";
-import UserInfoSectionDetails from "./components/UserInfoSectionDetails";
-import UserIntroductionAndEditSection from "./components/UserIntroductionAndEditSection";
-import getProfilePageBgImageUrl from "./utils/getProfilePageBgImageUrl";
-
-const UserInfoSectionBigScreen = ({
-  isVisibleEditIntroduction,
-  setIsVisibleEditIntroduction,
-  viewedUserDetails,
-  introductionDraft,
-  setIntroductionDraft,
-  loading,
-  handleUpdateIntroduction,
-  user,
-  viewedUserUsername,
-  isOwnPage,
-  openEditUserPageBackgroundModal,
-}) => {
-  return (
-    <div
-      className=" bg-white rounded-t-sm relative  border-gray-300 rounded-t-xl overflow-hidden bg-[#f6f8f9]"
-      style={{ maxWidth: "300px" }}
-    >
-      <div
-        className="relative"
-        style={{
-          height: "100px",
-          width: "300px",
-          backgroundImage: `url(${getProfilePageBgImageUrl(viewedUserDetails, viewedUserUsername)})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        {isOwnPage() && (
-          <button
-            className="absolute bottom-0 right-0"
-            onClick={() => openEditUserPageBackgroundModal()}
-          >
-            <ImageOutlined className=" bg-gray-200 border border-gray-500" />
-          </button>
-        )}
-      </div>
-
-      <div className="p-4 w-full">
-        <div className="mb-4 font-bold">{viewedUserUsername}</div>
-        <UserIntroductionAndEditSection
-          isVisibleEditIntroduction={isVisibleEditIntroduction}
-          setIsVisibleEditIntroduction={setIsVisibleEditIntroduction}
-          viewedUserDetails={viewedUserDetails}
-          introductionDraft={introductionDraft}
-          setIntroductionDraft={setIntroductionDraft}
-          loading={loading}
-          handleUpdateIntroduction={handleUpdateIntroduction}
-          user={user}
-          viewedUserUsername={viewedUserUsername}
-        />
-        <UserInfoSectionDetails viewedUserDetails={viewedUserDetails} />
-      </div>
-    </div>
-  );
-};
-
-const UserInfoSectionSmallScreen = ({
-  isVisibleEditIntroduction,
-  setIsVisibleEditIntroduction,
-  viewedUserDetails,
-  introductionDraft,
-  setIntroductionDraft,
-  loading,
-  handleUpdateIntroduction,
-  user,
-  viewedUserUsername,
-}) => {
-  const [dropDownExpanded, setDropDownExpanded] = useState(false);
-  return (
-    <div className="lg:hidden px-4">
-      <UserIntroductionAndEditSection
-        isVisibleEditIntroduction={isVisibleEditIntroduction}
-        setIsVisibleEditIntroduction={setIsVisibleEditIntroduction}
-        viewedUserDetails={viewedUserDetails}
-        introductionDraft={introductionDraft}
-        setIntroductionDraft={setIntroductionDraft}
-        loading={loading}
-        handleUpdateIntroduction={handleUpdateIntroduction}
-        user={user}
-        viewedUserUsername={viewedUserUsername}
-      />
-      <div
-        className="w-full bg-[#f6f8f9] rounded-3xl mb-4  overflow-hidden transition-all duration-200"
-        style={{
-          height: dropDownExpanded ? "170px" : "50px",
-        }}
-      >
-        <div
-          onClick={() => setDropDownExpanded((prev) => !prev)}
-          className="flex items-center h-[50px] px-4 font-bold text-lg justify-between  cursor-pointer"
-        >
-          <p>About</p>
-          {dropDownExpanded ? (
-            <ArrowSmUpIcon className="h-7" />
-          ) : (
-            <ArrowSmDownIcon className="h-7" />
-          )}
-        </div>
-        <div
-          className="px-4 pt-2 transition-opacity duration-300"
-          style={{
-            opacity: dropDownExpanded ? 1 : 0,
-            pointerEvents: dropDownExpanded ? "auto" : "none",
-          }}
-        >
-          <div className="py-2">
-            <UserInfoSectionDetails viewedUserDetails={viewedUserDetails} />
-          </div>
-        </div>
-      </div>
-      <ModeratedCommunities
-        moderatedSubreddits={viewedUserDetails.moderatedSubreddits}
-        collapsible
-        className="mb-4"
-      />
-    </div>
-  );
-};
+import UserInfoSectionBigScreen from "./components/UserInfoSectionBigScreen";
+import UserInfoSectionSmallScreen from "./components/UserInfoSectionSmallScreen";
 
 const UserPage = () => {
   const viewedUserUsername = useParams().username;
