@@ -6,15 +6,11 @@ import {
 } from "../../../app/slices/appSlice";
 import axios from "axios";
 
-const ForgottenPasswordModal = () => {
+const ForgottenPasswordModalContent = () => {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const dispatch = useAppDispatch();
-  const isVisible = useAppSelector(
-    (state) => state.app.forgottenPasswordModalVisible,
-  );
-  if (!isVisible) return;
 
   const onClose = () => {
     dispatch(setForgottenPasswordModalVisible(false));
@@ -214,6 +210,16 @@ const ForgottenPasswordModal = () => {
       </div>
     </div>
   );
+};
+
+const ForgottenPasswordModal = () => {
+  const isVisible = useAppSelector(
+    (state) => state.app.forgottenPasswordModalVisible,
+  );
+
+  if (!isVisible) return null;
+
+  return <ForgottenPasswordModalContent />;
 };
 
 export default ForgottenPasswordModal;

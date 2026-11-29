@@ -11,8 +11,6 @@ import {
   setNavigationDrawerVisible,
   setNavigationDrawerOpenedFromHeader,
 } from "../../../app/slices/appSlice";
-import LoginForm from "../../Forms/Login/LoginForm";
-import SignUpForm from "../../Forms/SignUp/SignUpForm";
 import { Tooltip } from "@mui/material";
 
 import RedditTextIcon from "../../../assets/icons/RedditTextIcon";
@@ -20,8 +18,6 @@ import RedditIcon from "../../../assets/icons/RedditIcon";
 import HeaderOptionsDropDownList from "./HeaderOptionsDropDownList";
 import HeaderSearchBar from "./HeaderSearchBar";
 import UserAvatarImg from "../../Users/UserAvatarImg";
-import EmailVerificationModal from "../../Forms/EmailVerification/EmailVerificationModal";
-import ForgottenPasswordModal from "../../Forms/ForgottenPassword/ForgottenPasswordModal";
 import useLogout from "../../../hooks/useLogout";
 
 const Header = () => {
@@ -36,12 +32,6 @@ const Header = () => {
 
   const loginVisible = useAppSelector((state) => state.app.loginVisible);
   const signUpVisible = useAppSelector((state) => state.app.signUpVisible);
-  const forgottenPasswordModalVisible = useAppSelector(
-    (state) => state.app.forgottenPasswordModalVisible,
-  );
-  const emailVerificationModal = useAppSelector(
-    (state) => state.app.emailVerificationModal,
-  );
 
   const user = useAppSelector((state) => state.app.user);
 
@@ -101,146 +91,115 @@ const Header = () => {
   }, []);
 
   return (
-    <>
-      <header
-        ref={headerRef}
-        className=" relative  lg:fixed lg:top-0 lg:left-0 w-full  sm:pb-0 flex sm:flex-row min-h-12 bg-white  items-center justify-between z-[150] pl-0 sm:pl-2 sm:space-x-2 border-b-[3px] "
+    <header
+      ref={headerRef}
+      className=" relative  lg:fixed lg:top-0 lg:left-0 w-full  sm:pb-0 flex sm:flex-row min-h-12 bg-white  items-center justify-between z-[150] pl-0 sm:pl-2 sm:space-x-2 border-b-[3px] "
+    >
+      <button
+        onClick={() => {
+          dispatch(
+            setNavigationDrawerOpenedFromHeader(
+              navigationDrawerVisible ? false : true,
+            ),
+          );
+          if (navigationDrawerVisible) {
+            document.body.style.overflow = "";
+          } else {
+            document.body.style.overflow = "hidden";
+          }
+
+          dispatch(setNavigationDrawerVisible(!navigationDrawerVisible));
+        }}
+        className="xl:hidden ml-3 mr-1"
       >
+        <MenuIcon className="text-gray-400" style={{ height: "25px" }} />
+      </button>
+
+      <Link to={"/"} className=" h-full flex items-center space-x-1">
+        <RedditIcon />
+        <div className="hidden md:inline">
+          <RedditTextIcon />
+        </div>
+      </Link>
+
+      <HeaderSearchBar />
+
+      <div className="flex items-center space-x-3 p-4 sm:pr-10">
+        {currentSubreddit && (
+          <Tooltip title="Submit a new post">
+            <button
+              onClick={
+                user
+                  ? () => navigate(`/r/${currentSubreddit.name}/submit`)
+                  : () => dispatch(setLoginVisible(true))
+              }
+              className="h-7 w-7 text-gray-400 hover:bg-gray-300"
+            >
+              <PlusIcon />
+            </button>
+          </Tooltip>
+        )}
+
         <button
           onClick={() => {
-            dispatch(
-              setNavigationDrawerOpenedFromHeader(
-                navigationDrawerVisible ? false : true,
-              ),
-            );
-            if (navigationDrawerVisible) {
-              document.body.style.overflow = "";
-            } else {
-              document.body.style.overflow = "hidden";
+            if (signUpVisible) {
+              dispatch(setSignUpVisible(false));
             }
-
-            dispatch(setNavigationDrawerVisible(!navigationDrawerVisible));
+            dispatch(setLoginVisible(true));
           }}
-          className="xl:hidden ml-3 mr-1"
+          className={`hidden ${
+            user ? "" : "sm:inline-block"
+          } btn hover:bg-blue-50 text-blue-500 border-blue-500 whitespace-nowrap`}
         >
-          <MenuIcon className="text-gray-400" style={{ height: "25px" }} />
+          Log In
         </button>
 
-        <Link to={"/"} className=" h-full flex items-center space-x-1">
-          <RedditIcon />
-          <div className="hidden md:inline">
-            <RedditTextIcon />
-          </div>
-        </Link>
+        <button
+          onClick={logout}
+          className={`hidden  ${
+            user ? "sm:inline-block" : ""
+          } btn hover:bg-blue-50 text-blue-500 border-blue-500 flex-shrink-0 whitespace-nowrap`}
+        >
+          Log Out
+        </button>
 
-        <HeaderSearchBar />
+        <button
+          onClick={() => {
+            if (loginVisible) {
+              dispatch(setLoginVisible(false));
+            }
+            dispatch(setSignUpVisible(true));
+          }}
+          className={` ${
+            user ? "" : "sm:inline-block"
+          } hidden  btn bg-blue-500 text-white  hover:bg-blue-400 whitespace-nowrap`}
+        >
+          Sign Up
+        </button>
 
-        <div className="flex items-center space-x-3 p-4 sm:pr-10">
-          {currentSubreddit && (
-            <Tooltip title="Submit a new post">
-              <button
-                onClick={
-                  user
-                    ? () => navigate(`/r/${currentSubreddit.name}/submit`)
-                    : () => dispatch(setLoginVisible(true))
-                }
-                className="h-7 w-7 text-gray-400 hover:bg-gray-300"
-              >
-                <PlusIcon />
-              </button>
-            </Tooltip>
+        <button
+          ref={dropDownOptionsToggleRef}
+          onClick={() => {
+            dispatch(setHeaderDropDownVisible(!dropDownVisible));
+          }}
+          className="min-w-max px-2 rounded-sm md:px-4 flex items-center text-gray-400 border self-stretch border-gray-50 hover:border-gray-300 transition-all"
+        >
+          {user ? (
+            <UserAvatarImg url={user.avatarImageUrl} size={"30px"} />
+          ) : (
+            <>
+              <UserIcon className="h-5" />
+              <ChevronDownIcon className="h-4 -ml-1" />
+            </>
           )}
+        </button>
+      </div>
 
-          <button
-            onClick={() => {
-              if (signUpVisible) {
-                dispatch(setSignUpVisible(false));
-              }
-              dispatch(setLoginVisible(true));
-            }}
-            className={`hidden ${
-              user ? "" : "sm:inline-block"
-            } btn hover:bg-blue-50 text-blue-500 border-blue-500 whitespace-nowrap`}
-          >
-            Log In
-          </button>
-
-          <button
-            onClick={logout}
-            className={`hidden  ${
-              user ? "sm:inline-block" : ""
-            } btn hover:bg-blue-50 text-blue-500 border-blue-500 flex-shrink-0 whitespace-nowrap`}
-          >
-            Log Out
-          </button>
-
-          <button
-            onClick={() => {
-              if (loginVisible) {
-                dispatch(setLoginVisible(false));
-              }
-              dispatch(setSignUpVisible(true));
-            }}
-            className={` ${
-              user ? "" : "sm:inline-block"
-            } hidden  btn bg-blue-500 text-white  hover:bg-blue-400 whitespace-nowrap`}
-          >
-            Sign Up
-          </button>
-
-          <button
-            ref={dropDownOptionsToggleRef}
-            onClick={() => {
-              dispatch(setHeaderDropDownVisible(!dropDownVisible));
-            }}
-            className="min-w-max px-2 rounded-sm md:px-4 flex items-center text-gray-400 border self-stretch border-gray-50 hover:border-gray-300 transition-all"
-          >
-            {user ? (
-              <UserAvatarImg url={user.avatarImageUrl} size={"30px"} />
-            ) : (
-              <>
-                <UserIcon className="h-5" />
-                <ChevronDownIcon className="h-4 -ml-1" />
-              </>
-            )}
-          </button>
-        </div>
-
-        <HeaderOptionsDropDownList
-          isVisible={dropDownVisible}
-          toggleRef={dropDownOptionsToggleRef}
-        />
-      </header>
-
-      {loginVisible && (
-        <div
-          className={`${
-            loginVisible ? "block" : "hidden"
-          } fixed top-0 left-0 w-full h-full m-0 p-0 z-[1000]`}
-        >
-          <LoginForm />
-        </div>
-      )}
-      {signUpVisible && (
-        <div
-          className={`${
-            signUpVisible ? "block" : "hidden"
-          }  fixed top-0 left-0 w-full h-full m-0 p-0 z-[1000]`}
-        >
-          <SignUpForm />
-        </div>
-      )}
-      {emailVerificationModal?.isVisible && (
-        <div
-          className={`${
-            emailVerificationModal.isVisible ? "block" : "hidden"
-          }  fixed top-0 left-0 w-full h-full m-0 p-0 z-[1000]`}
-        >
-          <EmailVerificationModal email={emailVerificationModal.email} />
-        </div>
-      )}
-      {forgottenPasswordModalVisible && <ForgottenPasswordModal />}
-    </>
+      <HeaderOptionsDropDownList
+        isVisible={dropDownVisible}
+        toggleRef={dropDownOptionsToggleRef}
+      />
+    </header>
   );
 };
 

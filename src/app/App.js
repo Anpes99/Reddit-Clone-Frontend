@@ -28,6 +28,10 @@ import ResetPasswordPage from "../pages/resetPassword/ResetPasswordPage";
 import { getNotificationSeverity } from "../constants/notification";
 import NotFound from "../components/Shared/NotFound";
 import { Alert, AlertTitle } from "@mui/material";
+import LoginModal from "../components/Forms/Login/LoginModal";
+import SignUpModal from "../components/Forms/SignUp/SignUpModal";
+import EmailVerificationModal from "../components/Forms/EmailVerification/EmailVerificationModal";
+import ForgottenPasswordModal from "../components/Forms/ForgottenPassword/ForgottenPasswordModal";
 
 const GlobalNotifications = () => {
   const dispatch = useAppDispatch();
@@ -62,6 +66,15 @@ const GlobalNotifications = () => {
     </div>
   );
 };
+
+const AuthModals = () => (
+  <>
+    <LoginModal />
+    <SignUpModal />
+    <EmailVerificationModal />
+    <ForgottenPasswordModal />
+  </>
+);
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -150,7 +163,10 @@ const App = () => {
         <ScrollToTop />
         <ClearSubredditOutsideSubredditPages />
         <GlobalNotifications />
+        <AuthModals />
+
         <Header />
+
         <div className="w-full h-[var(--header-height)] hidden lg:block"></div>
         {authInitialized && (
           <div
