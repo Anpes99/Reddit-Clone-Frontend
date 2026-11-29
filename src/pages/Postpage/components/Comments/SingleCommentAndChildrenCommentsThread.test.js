@@ -2,7 +2,7 @@ import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Axios from "../../../../shared/lib/axios";
 import socket from "../../../../shared/lib/socket";
-import SingleCommentAndCommentCommentsThread from "./SingleCommentAndChilrenCommentsThread";
+import SingleCommentAndChildrenCommentsThread from "./SingleCommentAndChildrenCommentsThread";
 import { renderWithProviders } from "../../../../test/renderWithProviders";
 
 jest.mock("../../../../shared/lib/axios", () => ({
@@ -34,7 +34,7 @@ beforeEach(() => {
 
 it("shows the comment, its author and score", () => {
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -63,7 +63,7 @@ it("loads and shows nested replies on demand", async () => {
     ],
   });
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment({ descendantCount: 3 })}
     />,
@@ -83,7 +83,7 @@ it("loads and shows nested replies on demand", async () => {
 it("asks a logged-out user to log in before voting", async () => {
   const user = userEvent.setup();
   const { store } = renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -98,7 +98,7 @@ it("asks a logged-out user to log in before voting", async () => {
 it("sends a comment vote when logged in", async () => {
   const user = userEvent.setup();
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -112,7 +112,7 @@ it("sends a comment vote when logged in", async () => {
 
 it("updates the score live when someone votes on the comment", () => {
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -132,7 +132,7 @@ it("posts a reply to the comment", async () => {
   const user = userEvent.setup();
   Axios.post.mockResolvedValue({ status: 201 });
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -157,7 +157,7 @@ const author = { id: 1, username: "test_user1" };
 
 it("shows the edit button only to the comment's author", () => {
   const { unmount } = renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -169,7 +169,7 @@ it("shows the edit button only to the comment's author", () => {
   unmount();
 
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -180,7 +180,7 @@ it("shows the edit button only to the comment's author", () => {
 
 it("hides the edit button on a deleted comment", () => {
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment({ isDeleted: true, text: "[deleted]" })}
     />,
@@ -198,7 +198,7 @@ it("lets the author edit the comment text", async () => {
     data: { comment: { id: 1, text: "Edited comment" } },
   });
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -224,7 +224,7 @@ it("keeps the edit open when saving fails", async () => {
   const user = userEvent.setup();
   Axios.patch.mockRejectedValue({ response: { status: 500 } });
   const { store } = renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,
@@ -253,7 +253,7 @@ it("shows the delete button to the author and to subreddit moderators only", () 
   const postInSubreddit = { ...post, subreddit: { name: "javascript" } };
   const renderAs = (appUser) =>
     renderWithProviders(
-      <SingleCommentAndCommentCommentsThread
+      <SingleCommentAndChildrenCommentsThread
         post={postInSubreddit}
         comment={makeComment()}
       />,
@@ -282,7 +282,7 @@ it("replaces the text with a placeholder after deleting", async () => {
   const user = userEvent.setup();
   Axios.delete.mockResolvedValue({ status: 204 });
   renderWithProviders(
-    <SingleCommentAndCommentCommentsThread
+    <SingleCommentAndChildrenCommentsThread
       post={post}
       comment={makeComment()}
     />,

@@ -3,7 +3,7 @@ import CommentActionsBar from "./CommentActionsBar";
 import Avatar from "./Avatar";
 import { useState } from "react";
 import { MinusCircleIcon, PlusCircleIcon } from "@heroicons/react/outline";
-import "./SingleCommentAndChilrenCommentsThread.css";
+import "./SingleCommentAndChildrenCommentsThread.css";
 import TextareaAutosize from "react-textarea-autosize";
 import Axios from "../../../../shared/lib/axios";
 import { Button, Dialog, DialogActions, DialogTitle } from "@mui/material";
@@ -174,7 +174,7 @@ const CommentCommentsSection = ({ post, fetchedComments }) => {
   return (
     <div className="ml-3 sm:ml-10">
       {fetchedComments.map((comment) => (
-        <SingleCommentAndCommentCommentsThread
+        <SingleCommentAndChildrenCommentsThread
           key={"comment_" + comment.id}
           post={post}
           comment={comment}
@@ -184,7 +184,7 @@ const CommentCommentsSection = ({ post, fetchedComments }) => {
   );
 };
 
-const SingleCommentAndCommentCommentsThread = ({ post, comment }) => {
+const SingleCommentAndChildrenCommentsThread = ({ post, comment }) => {
   const [showChildCommentsThread, setShowChildCommentsThread] = useState(false);
   const [fetchedComments, setFetchedComments] = useState([]);
 
@@ -196,7 +196,7 @@ const SingleCommentAndCommentCommentsThread = ({ post, comment }) => {
   };
 
   return (
-    <div className="relative border-l SingleCommentAndCommentCommentsThreadContainer">
+    <div className="relative border-l SingleCommentAndChildrenCommentsThreadContainer">
       {showChildCommentsThread && (
         <div
           onClick={() => {
@@ -248,4 +248,4 @@ const SingleCommentAndCommentCommentsThread = ({ post, comment }) => {
   );
 };
 
-export default SingleCommentAndCommentCommentsThread;
+export default SingleCommentAndChildrenCommentsThread;

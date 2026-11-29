@@ -17,7 +17,7 @@
   }
 }
 
-.SingleCommentAndCommentCommentsThreadContainer:has(
+.SingleCommentAndChildrenCommentsThreadContainer:has(
   > .commentThreadLeftBorder:hover
 ) {
   border-color: black;

@@ -1,6 +1,6 @@
 import { useAppSelector } from "../../../../app/hooks";
 
-import SingleCommentAndCommentCommentsThread from "./SingleCommentAndChilrenCommentsThread";
+import SingleCommentAndChildrenCommentsThread from "./SingleCommentAndChildrenCommentsThread";
 
 const PostCommentsSection = ({ post }) => {
   const user = useAppSelector((state) => state.app.user);
@@ -12,7 +12,7 @@ const PostCommentsSection = ({ post }) => {
       )}
       {post.comments?.map((comment) => (
         <div key={comment.id} className=" border-gray-300 ">
-          <SingleCommentAndCommentCommentsThread
+          <SingleCommentAndChildrenCommentsThread
             post={post}
             user={user}
             comment={comment}
