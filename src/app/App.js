@@ -69,43 +69,40 @@ const App = () => {
     const runUseEffectFunction = async () => {
       if (refreshLoadingRef.current) return;
       if (user) return;
-      let result;
+      refreshLoadingRef.current = true;
       try {
-        refreshLoadingRef.current = true;
-        result = await Axios.post("/api/auth/refresh");
+        const result = await Axios.post("/api/auth/refresh");
+        const { accessToken } = result.data;
+
+        const userResult = await Axios.get("/api/loggedInUser", {
+          headers: { Authorization: `bearer ${accessToken}` },
+        });
+
+        if (userResult.data) {
+          dispatch(setUser({ ...userResult.data, token: accessToken }));
+
+          if (userResult.data.notifications?.length) {
+            userResult.data.notifications.forEach((notification) => {
+              dispatch(
+                addGlobalNotification({
+                  type: getNotificationSeverity(notification.type),
+                  title: notification.title,
+                  message: notification.message,
+                  isServerNotification: true,
+                }),
+              );
+              Axios.patch(
+                `/api/notifications/${notification.id}/confirm-delivery`,
+              ).catch(() => {});
+            });
+          }
+        }
       } catch (e) {
+        // If refresh or user fetch failed, continue as a logged-out visitor.
+      } finally {
         refreshLoadingRef.current = false;
         setAuthInitialized(true);
-        return;
       }
-      const { accessToken } = result.data;
-
-      const userResult = await Axios.get("/api/loggedInUser", {
-        headers: { Authorization: `bearer ${accessToken}` },
-      });
-
-      if (userResult.data) {
-        dispatch(setUser({ ...userResult.data, token: accessToken }));
-
-        if (userResult.data.notifications?.length) {
-          userResult.data.notifications.forEach((notification) => {
-            dispatch(
-              addGlobalNotification({
-                type: getNotificationSeverity(notification.type),
-                title: notification.title,
-                message: notification.message,
-                isServerNotification: true,
-              }),
-            );
-            Axios.patch(
-              `/api/notifications/${notification.id}/confirm-delivery`,
-            ).catch(() => {});
-          });
-        }
-      }
-
-      setAuthInitialized(true);
-      refreshLoadingRef.current = false;
     };
 
     runUseEffectFunction();
