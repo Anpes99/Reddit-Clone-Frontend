@@ -6,7 +6,6 @@ import UserPageActivityFeed from "./components/UserPageActivityFeed";
 import { useState } from "react";
 import { ArrowSmUpIcon } from "@heroicons/react/outline";
 import { ArrowSmDownIcon } from "@heroicons/react/outline";
-import UserAvatarImg from "../../components/Users/UserAvatarImg";
 import Axios from "../../shared/lib/axios";
 import { EditSharp, ImageOutlined } from "@mui/icons-material";
 import { TextareaAutosize, useMediaQuery } from "@mui/material";
@@ -17,76 +16,8 @@ import NotFound from "../../components/Shared/NotFound";
 import LoadError from "../../components/Shared/LoadError";
 import usePageResource from "../../hooks/usePageResource";
 import ModeratedCommunities from "./components/ModeratedCommunities";
-
-const getBackgroundImageUrl = (userDetails, username) =>
-  userDetails.profilePageBackgroundImageUrl ||
-  `https://api.dicebear.com/10.x/landscape/svg?orbProbability=0&seed=${username}`;
-
-const UserIntroductionSection = ({
-  viewedUserDetails,
-  openEditUserPageBackgroundModal,
-  isOwnPage,
-  setIsVisibleEditUserAvatarImageModal,
-  isVisibleEditUserAvatarImageModal,
-  viewedUserUsername,
-}) => {
-  return (
-    <div>
-      <div
-        className="relative lg:hidden"
-        style={{
-          height: "100px",
-          width: "100%",
-          backgroundImage: `url(${getBackgroundImageUrl(viewedUserDetails, viewedUserUsername)})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        {isOwnPage() && (
-          <button
-            className="absolute bottom-0 right-0"
-            onClick={() => openEditUserPageBackgroundModal()}
-          >
-            <ImageOutlined className=" bg-gray-200 border border-gray-500" />
-          </button>
-        )}
-      </div>
-      <div className="flex justify-between pr-4">
-        <div className="flex flex-col lg:flex-row  lg:pb-6 bg-white pl-4">
-          <span className="relative flex mr-4">
-            <div className="rounded-full h-20 w-20 overflow-hidden border-4 border-white lg:translate-y-0 -translate-y-5">
-              <UserAvatarImg
-                url={viewedUserDetails.avatarImageUrl}
-                size={"auto"}
-              />
-            </div>
-
-            {isOwnPage() && (
-              <div
-                onClick={() => {
-                  if (isOwnPage()) {
-                    setIsVisibleEditUserAvatarImageModal(
-                      !isVisibleEditUserAvatarImageModal,
-                    );
-                  }
-                }}
-                className={`absolute right-0 bottom-5 lg:right-0 lg:bottom-0 ${isOwnPage() ? "cursor-pointer" : ""} p-1.5 bg-gray-200 rounded-full h-min flex items-center justify-center`}
-              >
-                <ImageOutlined style={{ height: "20px" }} />
-              </div>
-            )}
-          </span>
-          <div className="flex flex-col justify-center lg:translate-y-0 -translate-y-5">
-            <h1 className="text-xl font-bold">{viewedUserUsername}</h1>
-            <h2 className="font-bold text-neutral-500 text-sm">
-              u/{viewedUserUsername}
-            </h2>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+import UserIntroductionSection from "./components/UserIntroductionSection";
+import getProfilePageBgImageUrl from "./utils/getProfilePageBgImageUrl";
 
 const UserPageContentSelectionButtons = ({
   currentlySelectedContent,
@@ -252,7 +183,7 @@ const UserInfoSectionBigScreen = ({
         style={{
           height: "100px",
           width: "300px",
-          backgroundImage: `url(${getBackgroundImageUrl(viewedUserDetails, viewedUserUsername)})`,
+          backgroundImage: `url(${getProfilePageBgImageUrl(viewedUserDetails, viewedUserUsername)})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
