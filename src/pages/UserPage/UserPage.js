@@ -7,158 +7,18 @@ import { useState } from "react";
 import { ArrowSmUpIcon } from "@heroicons/react/outline";
 import { ArrowSmDownIcon } from "@heroicons/react/outline";
 import Axios from "../../shared/lib/axios";
-import { EditSharp, ImageOutlined } from "@mui/icons-material";
-import { TextareaAutosize, useMediaQuery } from "@mui/material";
+import { ImageOutlined } from "@mui/icons-material";
 import EditUserAvatarImageModal from "./components/EditUserAvatarImageModal";
-import moment from "moment";
 import EditUserPageBackgroundModal from "./components/EditUserPageBackgroundModal";
 import NotFound from "../../components/Shared/NotFound";
 import LoadError from "../../components/Shared/LoadError";
 import usePageResource from "../../hooks/usePageResource";
 import ModeratedCommunities from "./components/ModeratedCommunities";
 import UserIntroductionSection from "./components/UserIntroductionSection";
+import UserPageContentSelectionButtons from "./components/UserPageContentSelectionButtons";
+import UserInfoSectionDetails from "./components/UserInfoSectionDetails";
+import UserIntroductionAndEditSection from "./components/UserIntroductionAndEditSection";
 import getProfilePageBgImageUrl from "./utils/getProfilePageBgImageUrl";
-
-const UserPageContentSelectionButtons = ({
-  currentlySelectedContent,
-  searchParams,
-  setSearchParams,
-}) => {
-  return (
-    <div className="flex ">
-      <button
-        onClick={() => {
-          setSearchParams({ contentType: "overview" });
-        }}
-        className={`${currentlySelectedContent === "overview" ? "bg-gray-300" : ""} pl-4 pr-4 py-2  rounded-3xl font-semibold mr-4 hover:underline`}
-      >
-        Overview
-      </button>
-      <button
-        onClick={() => {
-          setSearchParams({
-            contentType: "posts",
-            sort: searchParams.get("sort") || "new",
-          });
-        }}
-        className={`${currentlySelectedContent === "posts" ? "bg-gray-300" : ""} pl-4 pr-4 py-2 rounded-3xl font-semibold mr-4 hover:underline`}
-      >
-        Posts
-      </button>
-      <button
-        onClick={() => {
-          setSearchParams({
-            contentType: "comments",
-            sort: searchParams.get("sort") || "new",
-          });
-        }}
-        className={`${currentlySelectedContent === "comments" ? "bg-gray-300" : ""} pl-4 pr-4 py-2  rounded-3xl font-semibold hover:underline `}
-      >
-        Comments
-      </button>
-    </div>
-  );
-};
-
-const UserInfoSectionDetails = ({ viewedUserDetails }) => {
-  return (
-    <div className="flex justify-between ">
-      <div className="w-full">
-        <div>
-          <p className="font-semibold text-[15px]">{viewedUserDetails.karma}</p>{" "}
-          <p className="text-[13px] text-gray-700 translate-y-[-3px] font-light">
-            Karma
-          </p>
-        </div>
-
-        <div>
-          <p className="font-semibold text-[15px]">
-            {moment
-              .duration(moment().diff(viewedUserDetails.createdAt))
-              .humanize()}
-          </p>{" "}
-          <p className="text-[13px] text-gray-700 translate-y-[-3px] font-light">
-            Reddit Age
-          </p>
-        </div>
-      </div>
-      <div className="w-full">
-        <div>
-          <p className="font-semibold text-[15px]">
-            {viewedUserDetails.contributionsCount}
-          </p>{" "}
-          <p className="text-[13px] text-gray-700 translate-y-[-3px] font-light">
-            Contributions
-          </p>
-        </div>
-
-        <div>
-          <p className="font-semibold text-[15px]">
-            {viewedUserDetails.subredditsJoinedCount}
-          </p>{" "}
-          <p className="text-[13px] text-gray-700 translate-y-[-3px] font-light">
-            Subreddits joined
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const UserIntroductionAndEditSection = ({
-  isVisibleEditIntroduction,
-  setIsVisibleEditIntroduction,
-  viewedUserDetails,
-  introductionDraft,
-  setIntroductionDraft,
-  loading,
-  handleUpdateIntroduction,
-  user,
-  viewedUserUsername,
-}) => {
-  const isSmallScreen = useMediaQuery("(max-width: 1024px)");
-
-  return (
-    <div className="text-sm  flex flex-col mb-4 text-gray-700 border-b break-words">
-      {!isVisibleEditIntroduction && viewedUserDetails.introduction}
-      {isVisibleEditIntroduction && (
-        <TextareaAutosize
-          maxLength={500}
-          key={`text-area-${String(isSmallScreen)}`}
-          onChange={(e) => {
-            setIntroductionDraft(e.target.value);
-          }}
-          value={introductionDraft}
-          className="p-1 w-full border border-gray-600 max-h-[500px]"
-          minRows={5}
-          maxRows={20}
-        />
-      )}
-
-      <div
-        className={`py-2 flex ${isVisibleEditIntroduction ? "justify-between" : "justify-end"}`}
-      >
-        {isVisibleEditIntroduction && (
-          <button
-            disabled={loading}
-            onClick={() => handleUpdateIntroduction()}
-            className="btn2 hover:bg-blue-500 disabled:bg-gray-300"
-          >
-            Update description
-          </button>
-        )}
-        {user?.username === viewedUserUsername && (
-          <EditSharp
-            onClick={() => {
-              setIsVisibleEditIntroduction(!isVisibleEditIntroduction);
-            }}
-            className="cursor-pointer self-end"
-          />
-        )}
-      </div>
-    </div>
-  );
-};
 
 const UserInfoSectionBigScreen = ({
   isVisibleEditIntroduction,
