@@ -40,19 +40,15 @@ function LoginModal() {
 
             <p className="text-sm mt-4 font-medium leading-none text-gray-500">
               Dont have account?{" "}
-              <span
+              <button
                 onClick={() => {
                   dispatch(setSignUpVisible(true));
                   dispatch(setLoginVisible(false));
                 }}
-                tabIndex={0}
-                role="link"
-                aria-label="Sign up here"
-                className="text-sm font-medium leading-none underline text-gray-800 cursor-pointer"
+                className="text-sm font-medium leading-none underline text-gray-800"
               >
-                {" "}
                 Sign up here
-              </span>
+              </button>
             </p>
 
             <div className="mt-8 w-full max-w-xs">

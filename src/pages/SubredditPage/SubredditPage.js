@@ -22,11 +22,11 @@ import LoadError from "../../components/Shared/LoadError";
 import usePageResource from "../../hooks/usePageResource";
 
 const EditIconButton = ({ className, onClick }) => (
-  <span onClick={onClick} className={className}>
+  <button onClick={onClick} className={className}>
     <span className="p-1.5 bg-gray-200 rounded-full h-min flex items-center justify-center">
       <ImageOutlined style={{ height: "20px" }} />
     </span>
-  </span>
+  </button>
 );
 
 const SubredditPage = ({ orderType = "new" }) => {
@@ -131,7 +131,7 @@ const SubredditPage = ({ orderType = "new" }) => {
                 )}
                 {canManageSettings && (
                   <EditIconButton
-                    className="absolute bottom-0 right-0 cursor-pointer "
+                    className="absolute bottom-0 right-0"
                     onClick={() => {
                       if (canManageSettings) {
                         setIsVisibleEditSubredditIconModal(true);

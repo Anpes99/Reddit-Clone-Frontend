@@ -36,9 +36,9 @@ const UserInfoSectionSmallScreen = ({
           height: dropDownExpanded ? "170px" : "50px",
         }}
       >
-        <div
+        <button
           onClick={() => setDropDownExpanded((prev) => !prev)}
-          className="flex items-center h-[50px] px-4 font-bold text-lg justify-between  cursor-pointer"
+          className="flex items-center w-full h-[50px] px-4 font-bold text-lg justify-between"
         >
           <p>About</p>
           {dropDownExpanded ? (
@@ -46,7 +46,7 @@ const UserInfoSectionSmallScreen = ({
           ) : (
             <ArrowSmDownIcon className="h-7" />
           )}
-        </div>
+        </button>
         <div
           className="px-4 pt-2 transition-opacity duration-300"
           style={{

@@ -75,14 +75,14 @@ const CommentActionsBar = ({
           }}
           className="w-4 text-gray-400 hover:text-blue-500 cursor-pointer"
         />
-        <p
+        <button
           onClick={() => {
             setCreateCommentVisible(!createCommentVisible);
           }}
-          className="flex items-center hover:bg-gray-200 cursor-pointer"
+          className="flex items-center hover:bg-gray-200"
         >
           <ChatIcon className="hidden sm:inline-block h-6 mr-1" /> Reply
-        </p>
+        </button>
         {onEdit && (
           <button
             onClick={onEdit}

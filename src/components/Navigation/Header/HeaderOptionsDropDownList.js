@@ -39,7 +39,7 @@ const HeaderOptionsDropDownList = ({ isVisible, toggleRef }) => {
       } absolute  flex-col bg-gray-50 text-sm font-medium select-none duration-200 z-[100]`}
     >
       {user && (
-        <div
+        <button
           onClick={() => {
             dispatch(setHeaderDropDownVisible(false));
             navigate("/user/" + user.username);
@@ -51,23 +51,23 @@ const HeaderOptionsDropDownList = ({ isVisible, toggleRef }) => {
             <p>Show profile</p>
             <p className="text-gray-500">u/{user.username}</p>
           </div>
-        </div>
+        </button>
       )}
       {!user && (
-        <a
+        <button
           onClick={() => {
             dispatch(setLoginVisible(true));
           }}
           className="link border-t"
         >
           Log In / Sign Up
-        </a>
+        </button>
       )}
 
       {user && (
-        <a onClick={logout} className="link border-t">
+        <button onClick={logout} className="link border-t">
           Log Out
-        </a>
+        </button>
       )}
     </div>
   );

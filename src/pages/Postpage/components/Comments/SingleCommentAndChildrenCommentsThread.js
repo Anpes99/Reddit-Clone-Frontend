@@ -32,14 +32,13 @@ const SingleCommentAndChildrenCommentsThread = ({ post, comment }) => {
   return (
     <div className="relative border-l SingleCommentAndChildrenCommentsThreadContainer">
       {showChildCommentsThread && (
-        <div
+        <button
           onClick={() => {
             setShowChildCommentsThread(false);
           }}
           style={{
             position: "absolute",
             height: "100%",
-            cursor: "pointer",
             left: "-10px",
           }}
           className="commentThreadLeftBorder"
@@ -49,30 +48,29 @@ const SingleCommentAndChildrenCommentsThread = ({ post, comment }) => {
               width: "20px",
               position: "relative",
               backgroundColor: "white",
-              cursor: "pointer",
             }}
             className="top-[74px] sm:top-[97px]"
           />
-        </div>
+        </button>
       )}
 
       <SingleCommentInfoAndActions comment={comment} post={post} />
 
       {!showChildCommentsThread && comment.descendantCount ? (
-        <div
+        <button
           onClick={async () => {
             const moreComments = await getMoreComments();
             setFetchedComments(moreComments);
             setShowChildCommentsThread(true);
           }}
-          style={{ cursor: "pointer", display: "flex" }}
+          style={{ display: "flex" }}
           className="moreRepliesTextContainer"
         >
           <PlusCircleIcon style={{ height: "20px", marginRight: "5px" }} />
           <p className="text-gray-500 moreRepliesText">
             {comment.descendantCount} more replies
           </p>
-        </div>
+        </button>
       ) : (
         <></>
       )}

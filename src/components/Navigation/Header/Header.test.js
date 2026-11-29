@@ -35,7 +35,7 @@ describe.each([
   [
     "header",
     () => <Header />,
-    () => screen.getByRole("button", { name: "Log Out" }),
+    () => screen.getAllByRole("button", { name: "Log Out" })[0],
   ],
   [
     "dropdown",

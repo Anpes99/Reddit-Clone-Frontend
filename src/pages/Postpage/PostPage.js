@@ -73,15 +73,15 @@ const PostPage = () => {
                 {post.title}
               </p>
             </div>
-            <div
+            <button
               onClick={() => {
                 navigate("/");
               }}
-              className=" text-gray-300 flex pr-5 items-center cursor-pointer"
+              className=" text-gray-300 flex pr-5 items-center"
             >
               <XIcon className="h-5 w-5 " />
               <p className="hidden sm:inline-block">Close</p>
-            </div>
+            </button>
           </div>
           <section className="flex space-x-5 p-5 justify-center text-sm">
             <section className="flex flex-col w-full max-w-[40rem] min-w-0">

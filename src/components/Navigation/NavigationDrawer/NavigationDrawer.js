@@ -199,14 +199,14 @@ const NavigationDrawer = () => {
       <div
         className={`NavigationDrawerContainer text-gray-500 font-semibold ${!isVisible ? "NavigationDrawerContainer--closed" : ""}`}
       >
-        <div
+        <button
           onClick={() => {
             dispatch(setNavigationDrawerVisible(!isVisible));
           }}
-          className="hidden xl:block absolute right-0 top-5 translate-x-[50%] bg-white rounded-full border-4 border-gray-400 p-1 w-min cursor-pointer"
+          className="hidden xl:block absolute right-0 top-5 translate-x-[50%] bg-white rounded-full border-4 border-gray-400 p-1 w-min"
         >
           <MenuIcon className="text-gray-400" style={{ height: "20px" }} />
-        </div>
+        </button>
         <div className="NavigationDrawerScrollArea">
           <div className="pt-5 pl-7 pr-9">
             <div className="flex flex-col   pb-2 border-b-2">

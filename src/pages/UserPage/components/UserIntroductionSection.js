@@ -42,18 +42,16 @@ const UserIntroductionSection = ({
             </div>
 
             {isOwnPage() && (
-              <div
+              <button
                 onClick={() => {
-                  if (isOwnPage()) {
-                    setIsVisibleEditUserAvatarImageModal(
-                      !isVisibleEditUserAvatarImageModal,
-                    );
-                  }
+                  setIsVisibleEditUserAvatarImageModal(
+                    !isVisibleEditUserAvatarImageModal,
+                  );
                 }}
-                className={`absolute right-0 bottom-5 lg:right-0 lg:bottom-0 ${isOwnPage() ? "cursor-pointer" : ""} p-1.5 bg-gray-200 rounded-full h-min flex items-center justify-center`}
+                className="absolute right-0 bottom-5 lg:right-0 lg:bottom-0 p-1.5 bg-gray-200 rounded-full h-min flex items-center justify-center"
               >
                 <ImageOutlined style={{ height: "20px" }} />
-              </div>
+              </button>
             )}
           </span>
           <div className="flex flex-col justify-center lg:translate-y-0 -translate-y-5">

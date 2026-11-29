@@ -74,27 +74,29 @@ const NewPostForm = () => {
     <div className="flex flex-col space-y-3 bg-white min-h-[30rem] rounded-lg ">
       <div className="min-h-[20rem] flex flex-col ">
         {" "}
-        <div className="bg-white h-10 w-full flex rounded-t-lg">
-          <div
+        <div role="tablist" className="bg-white h-10 w-full flex rounded-t-lg">
+          <button
+            role="tab"
             onClick={() => setCurrentWindow(1)}
             className={`flex-grow ${
               currentWindow === 1
                 ? "border-b-blue-500 text-blue-500   border-b-2"
                 : ""
-            } border  font-bold text-gray-400 items-center flex justify-center cursor-pointer rounded-tl-lg`}
+            } border  font-bold text-gray-400 items-center flex justify-center rounded-tl-lg`}
           >
             Post
-          </div>
-          <div
+          </button>
+          <button
+            role="tab"
             onClick={() => setCurrentWindow(2)}
             className={`flex-grow ${
               currentWindow === 2
                 ? "border-b-blue-500 text-blue-500 border-b-2 "
                 : ""
-            } border  text-center font-bold text-gray-400 items-center flex justify-center cursor-pointer rounded-tr-lg`}
+            } border  text-center font-bold text-gray-400 items-center flex justify-center rounded-tr-lg`}
           >
             Image
-          </div>
+          </button>
         </div>
         {currentWindow === 1 && (
           <div className=" p-1">
