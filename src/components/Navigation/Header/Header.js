@@ -10,11 +10,10 @@ import {
   setSignUpVisible,
   setNavigationDrawerVisible,
   setNavigationDrawerOpenedFromHeader,
-  removeGlobalNotification,
 } from "../../../app/slices/appSlice";
 import LoginForm from "../../Forms/Login/LoginForm";
 import SignUpForm from "../../Forms/SignUp/SignUpForm";
-import { Alert, AlertTitle, Tooltip } from "@mui/material";
+import { Tooltip } from "@mui/material";
 
 import RedditTextIcon from "../../../assets/icons/RedditTextIcon";
 import RedditIcon from "../../../assets/icons/RedditIcon";
@@ -47,10 +46,6 @@ const Header = () => {
   const user = useAppSelector((state) => state.app.user);
 
   const [logout] = useLogout();
-
-  const globalNotifications = useAppSelector(
-    (state) => state.app.globalNotifications,
-  );
 
   const navigationDrawerVisible = useAppSelector(
     (state) => state.app.navigationDrawerVisible,
@@ -107,30 +102,6 @@ const Header = () => {
 
   return (
     <>
-      {!!globalNotifications.length && (
-        <div className="fixed right-4 top-[calc(var(--header-height)+12px)] z-[2000] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3">
-          {globalNotifications.map((notification) => (
-            <Alert
-              key={notification.id}
-              onClose={() => {
-                dispatch(removeGlobalNotification({ id: notification.id }));
-              }}
-              severity={notification.type}
-              variant="filled"
-              className="mt-3"
-            >
-              {notification.title ? (
-                <AlertTitle>{notification.title}</AlertTitle>
-              ) : (
-                notification.type === "error" && (
-                  <AlertTitle>Something went wrong</AlertTitle>
-                )
-              )}
-              {notification.message}
-            </Alert>
-          ))}
-        </div>
-      )}
       <header
         ref={headerRef}
         className=" relative  lg:fixed lg:top-0 lg:left-0 w-full  sm:pb-0 flex sm:flex-row min-h-12 bg-white  items-center justify-between z-[150] pl-0 sm:pl-2 sm:space-x-2 border-b-[3px] "
@@ -161,6 +132,7 @@ const Header = () => {
             <RedditTextIcon />
           </div>
         </Link>
+
         <HeaderSearchBar />
 
         <div className="flex items-center space-x-3 p-4 sm:pr-10">
@@ -215,6 +187,7 @@ const Header = () => {
           >
             Sign Up
           </button>
+
           <button
             ref={dropDownOptionsToggleRef}
             onClick={() => {
@@ -238,6 +211,7 @@ const Header = () => {
           toggleRef={dropDownOptionsToggleRef}
         />
       </header>
+
       {loginVisible && (
         <div
           className={`${

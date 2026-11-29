@@ -12,6 +12,7 @@ import PostPage from "../pages/Postpage/PostPage";
 import { useEffect, useRef, useState } from "react";
 import {
   addGlobalNotification,
+  removeGlobalNotification,
   setCurrentSubreddit,
   setUser,
 } from "./slices/appSlice";
@@ -26,6 +27,41 @@ import VerifyEmailPage from "../pages/VerifyEmailPage/VerifyEmailPage";
 import ResetPasswordPage from "../pages/resetPassword/ResetPasswordPage";
 import { getNotificationSeverity } from "../constants/notification";
 import NotFound from "../components/Shared/NotFound";
+import { Alert, AlertTitle } from "@mui/material";
+
+const GlobalNotifications = () => {
+  const dispatch = useAppDispatch();
+  const globalNotifications = useAppSelector(
+    (state) => state.app.globalNotifications,
+  );
+
+  if (!globalNotifications.length) return null;
+
+  return (
+    <div className="fixed right-4 top-[calc(var(--header-height)+12px)] z-[2000] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3">
+      {globalNotifications.map((notification) => (
+        <Alert
+          key={notification.id}
+          onClose={() => {
+            dispatch(removeGlobalNotification({ id: notification.id }));
+          }}
+          severity={notification.type}
+          variant="filled"
+          className="mt-3"
+        >
+          {notification.title ? (
+            <AlertTitle>{notification.title}</AlertTitle>
+          ) : (
+            notification.type === "error" && (
+              <AlertTitle>Something went wrong</AlertTitle>
+            )
+          )}
+          {notification.message}
+        </Alert>
+      ))}
+    </div>
+  );
+};
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -113,6 +149,7 @@ const App = () => {
         <RegisterRouterNavigate />
         <ScrollToTop />
         <ClearSubredditOutsideSubredditPages />
+        <GlobalNotifications />
         <Header />
         <div className="w-full h-[var(--header-height)] hidden lg:block"></div>
         {authInitialized && (
