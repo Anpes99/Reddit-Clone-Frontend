@@ -25,12 +25,8 @@ const PostPage = () => {
 
   const user = useAppSelector((state) => state.app.user);
 
-  const query = new URLSearchParams();
-  if (sortBy) query.set("sortBy", sortBy);
-  if (order) query.set("order", order);
-
   const { status: loadStatus, retry } = usePageResource(
-    `/api/posts/${postId}?${query}`,
+    `/api/posts/${postId}`,
     { onSuccess: (data) => setPost(data.post) },
   );
 
@@ -99,7 +95,7 @@ const PostPage = () => {
                 <PostPageCommentsSortingSection post={post} />
               </div>
 
-              <PostCommentsSection post={post} />
+              <PostCommentsSection post={post} sortBy={sortBy} order={order} />
             </section>
 
             <section className="hidden lg:block ">

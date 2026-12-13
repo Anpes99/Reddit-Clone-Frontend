@@ -14,3 +14,18 @@ export type Comment = {
   createdAt: IsoDateString;
   updatedAt: IsoDateString;
 };
+
+export type PostComment = Comment & {
+  user: { username: string; avatarImageUrl: string | null };
+};
+
+export type PostCommentsCursor = {
+  createdAt: IsoDateString;
+  id: number;
+  score?: number;
+};
+
+export type PostCommentsResponse = {
+  comments: PostComment[];
+  nextCursor: PostCommentsCursor | null;
+};
