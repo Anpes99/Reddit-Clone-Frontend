@@ -1,4 +1,5 @@
 import moment from "moment";
+import { memo } from "react";
 import { useNavigate } from "react-router";
 import PostVotingArrows from "../../../../components/Feeds/PostFeed/PostVotingArrows";
 import { makeStringSafeForURL } from "../../../../shared/utils/utils";
@@ -76,4 +77,4 @@ const CommentFeedItem = ({ comment }) => {
   );
 };
 
-export default CommentFeedItem;
+export default memo(CommentFeedItem);

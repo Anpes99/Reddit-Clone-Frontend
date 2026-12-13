@@ -1,5 +1,5 @@
 import moment from "moment";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import {
@@ -206,4 +206,4 @@ const PostFeedItem = ({ post }) => {
   );
 };
 
-export default PostFeedItem;
+export default memo(PostFeedItem);
