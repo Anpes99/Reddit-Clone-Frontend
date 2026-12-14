@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import useGetSearchPageItems from "../../../hooks/useGetSearchPageItems";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { MenuItem, Select } from "@mui/material";
@@ -7,7 +7,7 @@ import moment from "moment";
 import DefaultSubredditIcon from "../../../assets/icons/DefaultSubredditIcon";
 import SubredditHoverCard from "../../../components/Subreddits/SubredditHoverCard";
 
-const ListItemSubreddit = ({ subreddit }) => {
+const ListItemSubreddit = memo(function ListItemSubreddit({ subreddit }) {
   return (
     <Link
       to={`/r/${subreddit?.name}`}
@@ -38,9 +38,9 @@ const ListItemSubreddit = ({ subreddit }) => {
       </div>
     </Link>
   );
-};
+});
 
-const ListItemPost = ({ post }) => {
+const ListItemPost = memo(function ListItemPost({ post }) {
   const date = new Date(post.createdAt);
   const { title } = post;
   return (
@@ -90,7 +90,7 @@ const ListItemPost = ({ post }) => {
       )}
     </div>
   );
-};
+});
 
 const SearchPageList = () => {
   const [searchParams] = useSearchParams();
@@ -104,6 +104,19 @@ const SearchPageList = () => {
     itemsType,
     searchQuery,
   });
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const closeSortMenu = () => setSortMenuOpen(false);
+    window.addEventListener("scroll", closeSortMenu, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      window.removeEventListener("scroll", closeSortMenu, { capture: true });
+  }, [sortMenuOpen]);
+
   const observerRef = useRef();
   const lastItemRef = (node) => {
     if (loading) return;
@@ -121,6 +134,10 @@ const SearchPageList = () => {
       {itemsType !== "communities" && (
         <div className="flex space-x-4 bg-white p-5 text-xs sm:text-sm mb-2 border border-gray-300 w-full">
           <Select
+            MenuProps={{ disableScrollLock: true }}
+            open={sortMenuOpen}
+            onOpen={() => setSortMenuOpen(true)}
+            onClose={() => setSortMenuOpen(false)}
             value={orderType}
             onChange={(e) => {
               navigate(
