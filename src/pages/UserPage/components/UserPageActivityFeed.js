@@ -4,7 +4,9 @@ import { TrendingUpIcon } from "@heroicons/react/outline";
 import { memo, useCallback, useRef } from "react";
 
 import { useParams, useSearchParams } from "react-router";
-import useGetUserPageFeedItems from "../../../hooks/useGetUserPageFeedItems";
+import useGetUserPageFeedItems, {
+  feedItemKey,
+} from "../../../hooks/useGetUserPageFeedItems";
 import CommentFeedItem from "./CommentFeed/CommentFeedItem";
 import FeedItemSkeleton from "../../../components/Feeds/FeedItemSkeleton";
 
@@ -75,7 +77,7 @@ const UserPageActivityFeed = ({ contentType }) => {
         feedItems.map((item, i) => {
           if (i + 1 === feedItems.length) {
             return (
-              <div key={item.type + item.data.id} ref={lastPostRef}>
+              <div key={feedItemKey(item)} ref={lastPostRef}>
                 {item.type === "comment" ? (
                   <CommentFeedItem comment={item.data} />
                 ) : (
@@ -85,12 +87,9 @@ const UserPageActivityFeed = ({ contentType }) => {
             );
           } else {
             return item.type === "comment" ? (
-              <CommentFeedItem
-                key={"comment-" + item.data.id}
-                comment={item.data}
-              />
+              <CommentFeedItem key={feedItemKey(item)} comment={item.data} />
             ) : (
-              <PostFeedItem key={"post-" + item.data.id} post={item.data} />
+              <PostFeedItem key={feedItemKey(item)} post={item.data} />
             );
           }
         })

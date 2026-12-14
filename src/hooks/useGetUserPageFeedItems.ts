@@ -19,6 +19,9 @@ type FeedState = {
   totalCount: number;
 };
 
+export const feedItemKey = (item: UserFeedItem) =>
+  `${item.type}-${item.data.id}`;
+
 const emptyFeed: FeedState = { key: null, items: [], totalCount: 0 };
 
 const useGetUserPageFeedItems = ({
@@ -73,11 +76,14 @@ const useGetUserPageFeedItems = ({
           params: { offset: feed.items.length, contentType, sortByType },
         },
       );
-      setFeed((current) =>
-        current.key === queryKey
-          ? { ...current, items: [...current.items, ...result.data.feedItems] }
-          : current,
-      );
+      setFeed((current) => {
+        if (current.key !== queryKey) return current;
+        const seen = new Set(current.items.map(feedItemKey));
+        const newItems = result.data.feedItems.filter(
+          (item) => !seen.has(feedItemKey(item)),
+        );
+        return { ...current, items: [...current.items, ...newItems] };
+      });
     } finally {
       setLoadingMore(false);
     }
