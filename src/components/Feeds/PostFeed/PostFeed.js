@@ -108,15 +108,14 @@ const PostFeed = ({ subredditId, orderType }) => {
             </button>
           </div>
           {posts.length ? (
-            posts.map((post, i) => {
-              if (i + 1 === posts.length) {
-                return (
-                  <div key={post.id} ref={lastPostRef}>
-                    <PostFeedItem post={post} />
-                  </div>
-                );
-              } else return <PostFeedItem post={post} key={post.id} />;
-            })
+            posts.map((post, i) => (
+              <div
+                key={post.id}
+                ref={i + 1 === posts.length ? lastPostRef : undefined}
+              >
+                <PostFeedItem post={post} />
+              </div>
+            ))
           ) : loading ? (
             Array(5)
               .fill(null)

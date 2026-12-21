@@ -13,6 +13,8 @@ const ReplyToCommentSection = ({
 }) => {
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const canSubmit = !isSubmitting && comment?.trim().length > 0;
 
   return (
     <>
@@ -26,6 +28,7 @@ const ReplyToCommentSection = ({
 
       <div className={`mb-5 ${visible ? "block" : "hidden"}`}>
         <TextareaAutosize
+          value={comment}
           onChange={(event) => {
             setComment(event.target.value);
           }}
@@ -35,6 +38,8 @@ const ReplyToCommentSection = ({
         <div className="bg-gray-100 w-full h-10 -mt-1.5 rounded-b-md flex items-center justify-end">
           <button
             onClick={async () => {
+              if (!canSubmit) return;
+              setIsSubmitting(true);
               const res = await handleSubmitComment(
                 false,
                 comment,
@@ -42,8 +47,10 @@ const ReplyToCommentSection = ({
                 postId,
                 commentId,
               );
+              setIsSubmitting(false);
 
               if (res.success) {
+                setComment("");
                 setError(false);
                 setVisible(false);
                 setMessage("new comment created");
@@ -55,9 +62,14 @@ const ReplyToCommentSection = ({
                 setMessage("Could not send your reply. Please try again.");
               }
             }}
-            className="join-btn mr-5 "
+            disabled={!canSubmit}
+            className={`${
+              canSubmit
+                ? ""
+                : "bg-gray-300 text-gray-400 hover:bg-gray-300 cursor-default"
+            } join-btn mr-5 `}
           >
-            Send reply
+            {isSubmitting ? "Sending..." : "Send reply"}
           </button>
         </div>
       </div>

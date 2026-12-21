@@ -4,7 +4,9 @@ import { TrendingUpIcon } from "@heroicons/react/outline";
 import { memo, useCallback, useRef } from "react";
 
 import { useParams, useSearchParams } from "react-router";
-import useGetUserPageFeedItems from "../../../hooks/useGetUserPageFeedItems";
+import useGetUserPageFeedItems, {
+  feedItemKey,
+} from "../../../hooks/useGetUserPageFeedItems";
 import CommentFeedItem from "./CommentFeed/CommentFeedItem";
 import FeedItemSkeleton from "../../../components/Feeds/FeedItemSkeleton";
 
@@ -72,28 +74,18 @@ const UserPageActivityFeed = ({ contentType }) => {
         </div>
       )}
       {feedItems?.length ? (
-        feedItems.map((item, i) => {
-          if (i + 1 === feedItems.length) {
-            return (
-              <div key={item.type + item.data.id} ref={lastPostRef}>
-                {item.type === "comment" ? (
-                  <CommentFeedItem comment={item.data} />
-                ) : (
-                  <PostFeedItem post={item.data} />
-                )}
-              </div>
-            );
-          } else {
-            return item.type === "comment" ? (
-              <CommentFeedItem
-                key={"comment-" + item.data.id}
-                comment={item.data}
-              />
+        feedItems.map((item, i) => (
+          <div
+            key={feedItemKey(item)}
+            ref={i + 1 === feedItems.length ? lastPostRef : undefined}
+          >
+            {item.type === "comment" ? (
+              <CommentFeedItem comment={item.data} />
             ) : (
-              <PostFeedItem key={"post-" + item.data.id} post={item.data} />
-            );
-          }
-        })
+              <PostFeedItem post={item.data} />
+            )}
+          </div>
+        ))
       ) : loading ? (
         Array(5)
           .fill(null)

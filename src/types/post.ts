@@ -17,7 +17,7 @@ export type Post = {
   updatedAt: IsoDateString;
 };
 
-// Posts sent by the fetch_more_posts / fetch_top_posts socket events
+// Posts sent by the fetch_new_posts / fetch_top_posts socket events
 export type FeedPost = Pick<
   Post,
   | "id"

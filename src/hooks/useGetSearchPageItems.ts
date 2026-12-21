@@ -4,6 +4,7 @@ import type {
   SearchItem,
   SearchItemsType,
   SearchOrderType,
+  SearchPostsCursor,
   SearchPostsResponse,
   SearchSubredditsResponse,
 } from "../types/search";
@@ -17,8 +18,8 @@ type UseGetSearchPageItemsParams = {
 type SearchResultsState = {
   key: string | null;
   items: SearchItem[];
-  totalCount: number;
-  searchWordEmbedding: string;
+  nextCursor: SearchPostsCursor | null;
+  nextOffset: number | null;
 };
 
 type FetchSearchPageParams = {
@@ -26,21 +27,23 @@ type FetchSearchPageParams = {
   searchQuery: string | null;
   orderType: SearchOrderType;
   offset: number;
-  prevSearchWordEmbedding?: string;
+  cursor: SearchPostsCursor | null;
 };
 
 type SearchPage = {
   items: SearchItem[];
-  totalCount: number;
-  searchWordEmbedding?: string;
+  nextCursor: SearchPostsCursor | null;
+  nextOffset: number | null;
 };
 
 const PAGE_SIZE = 20;
+
+const MAX_SEARCH_RESULTS = 1000;
 const emptyResults: SearchResultsState = {
   key: null,
   items: [],
-  totalCount: 0,
-  searchWordEmbedding: "",
+  nextCursor: null,
+  nextOffset: null,
 };
 
 const fetchSearchPage = async ({
@@ -48,7 +51,7 @@ const fetchSearchPage = async ({
   searchQuery,
   orderType,
   offset,
-  prevSearchWordEmbedding,
+  cursor,
 }: FetchSearchPageParams): Promise<SearchPage> => {
   if (itemsType === "communities") {
     const result = await Axios.post<SearchSubredditsResponse>(
@@ -61,21 +64,21 @@ const fetchSearchPage = async ({
     );
     return {
       items: result.data.subreddits,
-      totalCount: result.data.totalCount,
+      nextCursor: null,
+      nextOffset: result.data.nextOffset,
     };
   }
 
   const result = await Axios.post<SearchPostsResponse>(`/api/search/posts`, {
     searchQuery,
-    offset,
     limit: PAGE_SIZE,
     orderType,
-    ...(orderType === "TOP" && offset > 0 ? { prevSearchWordEmbedding } : {}),
+    ...(orderType === "TOP" ? { offset } : { cursor }),
   });
   return {
     items: result.data.posts,
-    totalCount: result.data.totalCount,
-    searchWordEmbedding: result.data.searchWordEmbedding,
+    nextCursor: result.data.nextCursor ?? null,
+    nextOffset: result.data.nextOffset ?? null,
   };
 };
 
@@ -98,14 +101,20 @@ const useGetSearchPageItems = ({
   useEffect(() => {
     let ignore = false;
 
-    fetchSearchPage({ itemsType, searchQuery, orderType, offset: 0 })
+    fetchSearchPage({
+      itemsType,
+      searchQuery,
+      orderType,
+      offset: 0,
+      cursor: null,
+    })
       .then((page) => {
         if (ignore) return;
         setResults({
           key: queryKey,
           items: page.items,
-          totalCount: page.totalCount,
-          searchWordEmbedding: page.searchWordEmbedding ?? "",
+          nextCursor: page.nextCursor,
+          nextOffset: page.nextOffset,
         });
       })
       .catch(() => {
@@ -118,12 +127,14 @@ const useGetSearchPageItems = ({
   }, [queryKey, itemsType, searchQuery, orderType]);
 
   //////////////////////////////////// GET MORE  POSTS ///////////////////////////////////////////////////
+  const usesCursor = itemsType === "posts" && orderType === "NEW";
+  const serverHasMore = usesCursor
+    ? results.nextCursor !== null
+    : results.nextOffset !== null;
+  const hasMore = serverHasMore && results.items.length < MAX_SEARCH_RESULTS;
+
   const fetchMoreItems = useCallback(async () => {
-    if (
-      !isCurrent ||
-      loadingMore ||
-      results.totalCount <= results.items.length
-    ) {
+    if (!isCurrent || loadingMore || !hasMore) {
       return;
     }
     setLoadingMore(true);
@@ -132,15 +143,16 @@ const useGetSearchPageItems = ({
         itemsType,
         searchQuery,
         orderType,
-        offset: results.items.length,
-        prevSearchWordEmbedding: results.searchWordEmbedding,
+        offset: results.nextOffset ?? 0,
+        cursor: results.nextCursor,
       });
       setResults((current) =>
         current.key === queryKey
           ? {
               ...current,
               items: [...current.items, ...page.items],
-              totalCount: page.totalCount,
+              nextCursor: page.nextCursor,
+              nextOffset: page.nextOffset,
             }
           : current,
       );
@@ -150,9 +162,9 @@ const useGetSearchPageItems = ({
   }, [
     isCurrent,
     loadingMore,
-    results.totalCount,
-    results.items.length,
-    results.searchWordEmbedding,
+    hasMore,
+    results.nextCursor,
+    results.nextOffset,
     itemsType,
     searchQuery,
     orderType,

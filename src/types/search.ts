@@ -6,10 +6,12 @@ export type SearchOrderType = "NEW" | "TOP";
 
 export type SearchPost = Omit<FeedPost, "user">;
 
+export type SearchPostsCursor = Pick<SearchPost, "createdAt" | "id">;
+
 export type SearchPostsResponse = {
   posts: SearchPost[];
-  totalCount: number;
-  searchWordEmbedding?: string;
+  nextCursor?: SearchPostsCursor | null;
+  nextOffset?: number | null;
 };
 
 export type SearchSubreddit = Pick<
@@ -21,7 +23,7 @@ export type SearchSubreddit = Pick<
 
 export type SearchSubredditsResponse = {
   subreddits: SearchSubreddit[];
-  totalCount: number;
+  nextOffset: number | null;
 };
 
 export type SearchItem = SearchPost | SearchSubreddit;

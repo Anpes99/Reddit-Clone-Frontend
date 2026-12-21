@@ -1,20 +1,17 @@
 import type { FeedPost } from "./post";
 import type { RatedPost } from "./user";
 
+export type PostsCursor = Pick<FeedPost, "createdAt" | "id"> & {
+  score?: number;
+};
+
 export type FetchPostsResponse = {
   posts: FeedPost[];
-  totalCount: number;
+  nextCursor: PostsCursor | null;
 };
 
-export type FetchMorePostsPayload = {
-  order: string;
-  sortBy: string;
-  offset: number;
-  subredditId?: number;
-};
-
-export type FetchTopPostsPayload = {
-  offset: number;
+export type FetchPostsPayload = {
+  cursor: PostsCursor | null;
   subredditId?: number;
 };
 
@@ -32,12 +29,12 @@ export type ClientToServerEvents = {
   ) => void;
   likeComment: (payload: { commentId: number }) => void;
   dislikeComment: (payload: { commentId: number }) => void;
-  fetch_more_posts: (
-    payload: FetchMorePostsPayload,
+  fetch_new_posts: (
+    payload: FetchPostsPayload,
     cb: (result: FetchPostsResponse) => void,
   ) => void;
   fetch_top_posts: (
-    payload: FetchTopPostsPayload,
+    payload: FetchPostsPayload,
     cb: (result: FetchPostsResponse) => void,
   ) => void;
 };

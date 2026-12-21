@@ -11,6 +11,8 @@ const CreateNewDirectPostComment = ({ user, post }) => {
 
   const [commentPostMessage, setCommentPostMessage] = useState(null);
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const dispatch = useAppDispatch();
 
   return (
@@ -30,6 +32,8 @@ const CreateNewDirectPostComment = ({ user, post }) => {
           <button
             onClick={async () => {
               if (user) {
+                if (isSubmitting) return;
+                setIsSubmitting(true);
                 const res = await handleSubmitComment(
                   true,
                   commentPost,
@@ -37,6 +41,7 @@ const CreateNewDirectPostComment = ({ user, post }) => {
                   post.id,
                   null,
                 );
+                setIsSubmitting(false);
                 if (res.success) {
                   setCommentPost("");
                   setCommentPostMessage("New comment created");
@@ -55,9 +60,9 @@ const CreateNewDirectPostComment = ({ user, post }) => {
                 dispatch(setLoginVisible(true));
               }
             }}
-            disabled={commentPost?.length < 1}
+            disabled={isSubmitting || commentPost?.length < 1}
             className={`${
-              user && commentPost?.length >= 1
+              user && !isSubmitting && commentPost?.length >= 1
                 ? ""
                 : "bg-gray-300 text-gray-400 hover:bg-gray-300 cursor-default"
             } join-btn mr-5 `}
