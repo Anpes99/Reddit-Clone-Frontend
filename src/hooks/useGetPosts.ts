@@ -1,22 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import socket from "../shared/lib/socket";
 import type { FeedPost } from "../types/post";
+import type { FetchPostsResponse, PostsCursor } from "../types/socket";
 
 export type PostSort = "new" | "top";
-
-// Ordering of the "new" feed (fetch_more_posts)
-const NEW_POSTS_SORT_BY = "createdAt";
-const NEW_POSTS_ORDER = "DESC";
 
 type UseGetPostsParams = {
   queryParamSort: PostSort;
   subredditId?: number;
 };
 
+const fetchPostsPage = (
+  sort: PostSort,
+  cursor: PostsCursor | null,
+  subredditId: number | undefined,
+  cb: (data: FetchPostsResponse) => void,
+) => {
+  const payload = { cursor, subredditId };
+  if (sort === "new") socket.emit("fetch_new_posts", payload, cb);
+  else socket.emit("fetch_top_posts", payload, cb);
+};
+
 const useGetPosts = ({ queryParamSort, subredditId }: UseGetPostsParams) => {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [totalPostCount, setTotalPostCount] = useState(0);
+  const [nextCursor, setNextCursor] = useState<PostsCursor | null>(null);
   // Increased whenever the feed is reset (new sort/subreddit), so
   // "load more" responses for the previous feed can be dropped.
   const feedGenerationRef = useRef(0);
@@ -31,40 +39,14 @@ const useGetPosts = ({ queryParamSort, subredditId }: UseGetPostsParams) => {
     const runUseEffectFunction = async () => {
       setLoading(true);
       setPosts([]);
+      setNextCursor(null);
 
-      if (queryParamSort === "new") {
-        socket.emit(
-          "fetch_more_posts",
-          {
-            order: NEW_POSTS_ORDER,
-            sortBy: NEW_POSTS_SORT_BY,
-            offset: 0,
-            subredditId,
-          },
-          (data) => {
-            if (ignore) return;
-            setPosts(data.posts);
-            setTotalPostCount(data.totalCount);
-            setLoading(false);
-          },
-        );
-      }
-
-      if (queryParamSort === "top") {
-        socket.emit(
-          "fetch_top_posts",
-          {
-            offset: 0,
-            subredditId,
-          },
-          (data) => {
-            if (ignore) return;
-            setPosts(data.posts);
-            setTotalPostCount(data.totalCount);
-            setLoading(false);
-          },
-        );
-      }
+      fetchPostsPage(queryParamSort, null, subredditId, (data) => {
+        if (ignore) return;
+        setPosts(data.posts);
+        setNextCursor(data.nextCursor);
+        setLoading(false);
+      });
     };
     runUseEffectFunction();
 
@@ -75,47 +57,16 @@ const useGetPosts = ({ queryParamSort, subredditId }: UseGetPostsParams) => {
 
   //////////////////////////////////// GET MORE  POSTS ///////////////////////////////////////////////////
   const fetchMorePosts = (orderType: PostSort) => {
-    if (totalPostCount > posts.length) {
-      const generation = feedGenerationRef.current;
-      const isStale = () => feedGenerationRef.current !== generation;
+    if (!nextCursor) return;
 
-      if (orderType === "new") {
-        setLoading(true);
-        socket.emit(
-          "fetch_more_posts",
-          {
-            order: NEW_POSTS_ORDER,
-            sortBy: NEW_POSTS_SORT_BY,
-            offset: posts.length,
-            subredditId,
-          },
-          (data) => {
-            if (isStale()) return;
-            setPosts((curPosts) => [...curPosts, ...data.posts]);
-            setTotalPostCount(data.totalCount);
-            setLoading(false);
-          },
-        );
-      }
-
-      if (orderType === "top") {
-        setLoading(true);
-
-        socket.emit(
-          "fetch_top_posts",
-          {
-            offset: posts.length,
-            subredditId,
-          },
-          (data) => {
-            if (isStale()) return;
-            setPosts((curPosts) => [...curPosts, ...data.posts]);
-            setTotalPostCount(data.totalCount);
-            setLoading(false);
-          },
-        );
-      }
-    }
+    const generation = feedGenerationRef.current;
+    setLoading(true);
+    fetchPostsPage(orderType, nextCursor, subredditId, (data) => {
+      if (feedGenerationRef.current !== generation) return;
+      setPosts((curPosts) => [...curPosts, ...data.posts]);
+      setNextCursor(data.nextCursor);
+      setLoading(false);
+    });
   };
 
   return [fetchMorePosts, loading, posts] as const;

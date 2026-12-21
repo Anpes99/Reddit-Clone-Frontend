@@ -74,25 +74,18 @@ const UserPageActivityFeed = ({ contentType }) => {
         </div>
       )}
       {feedItems?.length ? (
-        feedItems.map((item, i) => {
-          if (i + 1 === feedItems.length) {
-            return (
-              <div key={feedItemKey(item)} ref={lastPostRef}>
-                {item.type === "comment" ? (
-                  <CommentFeedItem comment={item.data} />
-                ) : (
-                  <PostFeedItem post={item.data} />
-                )}
-              </div>
-            );
-          } else {
-            return item.type === "comment" ? (
-              <CommentFeedItem key={feedItemKey(item)} comment={item.data} />
+        feedItems.map((item, i) => (
+          <div
+            key={feedItemKey(item)}
+            ref={i + 1 === feedItems.length ? lastPostRef : undefined}
+          >
+            {item.type === "comment" ? (
+              <CommentFeedItem comment={item.data} />
             ) : (
-              <PostFeedItem key={feedItemKey(item)} post={item.data} />
-            );
-          }
-        })
+              <PostFeedItem post={item.data} />
+            )}
+          </div>
+        ))
       ) : loading ? (
         Array(5)
           .fill(null)

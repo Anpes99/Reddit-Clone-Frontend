@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Axios from "../shared/lib/axios";
 import type {
+  UserFeedCursor,
   UserFeedItem,
   UserFeedResponse,
   UserPageContentType,
@@ -16,13 +17,13 @@ type UseGetUserPageFeedItemsParams = {
 type FeedState = {
   key: string | null;
   items: UserFeedItem[];
-  totalCount: number;
+  nextCursor: UserFeedCursor | null;
 };
 
 export const feedItemKey = (item: UserFeedItem) =>
   `${item.type}-${item.data.id}`;
 
-const emptyFeed: FeedState = { key: null, items: [], totalCount: 0 };
+const emptyFeed: FeedState = { key: null, items: [], nextCursor: null };
 
 const useGetUserPageFeedItems = ({
   username,
@@ -44,14 +45,14 @@ const useGetUserPageFeedItems = ({
     let ignore = false;
 
     Axios.get<UserFeedResponse>(`api/users/${username}/feed`, {
-      params: { offset: 0, contentType, sortByType, getTotalCount: true },
+      params: { contentType, sortByType },
     })
       .then((result) => {
         if (ignore) return;
         setFeed({
           key: queryKey,
           items: result.data.feedItems,
-          totalCount: result.data.totalCount ?? 0,
+          nextCursor: result.data.nextCursor,
         });
       })
       .catch(() => {
@@ -65,33 +66,31 @@ const useGetUserPageFeedItems = ({
 
   //////////////////////////////////// GET MORE  ITEMS ///////////////////////////////////////////////////
   const fetchMoreItems = useCallback(async () => {
-    if (!isCurrent || loadingMore || feed.totalCount <= feed.items.length) {
+    if (!isCurrent || loadingMore || !feed.nextCursor) {
       return;
     }
     setLoadingMore(true);
     try {
       const result = await Axios.get<UserFeedResponse>(
         `api/users/${username}/feed`,
-        {
-          params: { offset: feed.items.length, contentType, sortByType },
-        },
+        { params: { contentType, sortByType, cursor: feed.nextCursor } },
       );
-      setFeed((current) => {
-        if (current.key !== queryKey) return current;
-        const seen = new Set(current.items.map(feedItemKey));
-        const newItems = result.data.feedItems.filter(
-          (item) => !seen.has(feedItemKey(item)),
-        );
-        return { ...current, items: [...current.items, ...newItems] };
-      });
+      setFeed((current) =>
+        current.key === queryKey
+          ? {
+              ...current,
+              items: [...current.items, ...result.data.feedItems],
+              nextCursor: result.data.nextCursor,
+            }
+          : current,
+      );
     } finally {
       setLoadingMore(false);
     }
   }, [
     isCurrent,
     loadingMore,
-    feed.totalCount,
-    feed.items.length,
+    feed.nextCursor,
     username,
     contentType,
     sortByType,

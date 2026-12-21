@@ -32,8 +32,15 @@ export type UserFeedItem =
   | { type: "post"; data: UserFeedPost | UserOverviewFeedPost }
   | { type: "comment"; data: UserFeedComment | UserOverviewFeedComment };
 
+export type UserFeedCursor = {
+  createdAt: string;
+  id: number;
+  score?: number;
+  type?: UserFeedItem["type"];
+};
+
 export type UserFeedResponse = {
   feedItems: UserFeedItem[];
-  // only sent when the request has getTotalCount=true
-  totalCount?: number;
+  // null on the last page
+  nextCursor: UserFeedCursor | null;
 };
